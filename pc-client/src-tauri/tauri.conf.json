@@ -1,0 +1,56 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Zekam",
+  "version": "1.0.0",
+  "identifier": "ru.relabsov.zekam",
+  "build": {
+    "beforeDevCommand": "npm.cmd run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm.cmd run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Zekam",
+        "decorations": true,
+        "height": 760,
+        "width": 1280,
+        "minHeight": 580,
+        "minWidth": 900
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "publisher": "Relabsov",
+    "active": true,
+    "targets": "nsis",
+    "icon": [
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "both",
+        "installerIcon": "./icons/icon.ico"
+      }
+    },
+    "resources": [
+      "softcam.dll",
+      "adb/*",
+      "avcodec-62.dll",
+      "avformat-62.dll",
+      "avutil-60.dll",
+      "swresample-6.dll",
+      "swscale-9.dll"
+    ],
+    "license": "GPL-3.0",
+    "licenseFile": "../../../LICENSE"
+  }
+}

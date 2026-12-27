@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ru" data-palette="matcha">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Статус и история обновлений — Zekam</title>
+  <meta name="description" content="Актуальный статус сервера обновлений Zekam и полная история всех релизов для Windows, Android и BetterDiscord." />
+  <meta name="theme-color" content="#0B100A" />
+  <link rel="canonical" href="https://zekam.relabsov.ru/changelog" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect x='4' y='4' width='100' height='100' rx='30' fill='%23171E14'/%3E%3Ccircle cx='54' cy='54' r='36' fill='%23222D1E'/%3E%3Ccircle cx='54' cy='54' r='31' fill='%23131911'/%3E%3Cpath d='M31.9 65.1 A25 25 0 0 1 70.9 35.6' fill='none' stroke='%23D8FAC2' stroke-width='7.4' stroke-linecap='round'/%3E%3Cpath d='M76.1 42.9 A25 25 0 0 1 37.1 72.4' fill='none' stroke='%237AD459' stroke-width='7.4' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='54' r='13.8' fill='%2310150E'/%3E%3Ccircle cx='54' cy='54' r='9.4' fill='%23B7F397'/%3E%3Ccircle cx='50.3' cy='50.5' r='2.8' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+:root, [data-palette="matcha"] {
+      --md-bg: #0b100a;
+      --md-surface-lowest: #070b06;
+      --md-surface-low: #121811;
+      --md-surface: #171f15;
+      --md-surface-high: #1f2a1d;
+      --md-surface-highest: #293726;
+      --md-primary: #b7f397;
+      --md-on-primary: #0f3004;
+      --md-primary-container: #284b1d;
+      --md-on-primary-container: #d3ffba;
+      --md-tertiary: #a2e8d6;
+      --md-tertiary-container: #1c3e36;
+      --md-on-surface: #e8f0e4;
+      --md-on-surface-var: #b6c4b0;
+      --md-outline: #798774;
+      --md-outline-var: rgba(183, 243, 151, 0.14);
+      --md-outline-strong: rgba(183, 243, 151, 0.32);
+    }
+    [data-palette="lime"] {
+      --md-bg: #0d1008;
+      --md-surface-lowest: #090b05;
+      --md-surface-low: #15190e;
+      --md-surface: #1b2112;
+      --md-surface-high: #252d19;
+      --md-surface-highest: #313b21;
+      --md-primary: #d4f970;
+      --md-on-primary: #213000;
+      --md-primary-container: #3b4f0b;
+      --md-on-primary-container: #ecffad;
+      --md-tertiary: #b7f397;
+      --md-tertiary-container: #264319;
+      --md-on-surface: #eef2e2;
+      --md-on-surface-var: #bfc5ac;
+      --md-outline: #828870;
+      --md-outline-var: rgba(212, 249, 112, 0.15);
+      --md-outline-strong: rgba(212, 249, 112, 0.34);
+    }
+    [data-palette="mint"] {
+      --md-bg: #08110e;
+      --md-surface-lowest: #050b09;
+      --md-surface-low: #0f1a16;
+      --md-surface: #14221d;
+      --md-surface-high: #1c2e28;
+      --md-surface-highest: #253b33;
+      --md-primary: #8ef2c7;
+      --md-on-primary: #003120;
+      --md-primary-container: #124d38;
+      --md-on-primary-container: #baffdf;
+      --md-tertiary: #b7f397;
+      --md-tertiary-container: #23431c;
+      --md-on-surface: #e4f2ec;
+      --md-on-surface-var: #aec5bc;
+      --md-outline: #6f877e;
+      --md-outline-var: rgba(142, 242, 199, 0.15);
+      --md-outline-strong: rgba(142, 242, 199, 0.34);
+    }
+    :root {
+      --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --motion-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--md-bg);
+      color: var(--md-on-surface);
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--md-bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ic { width: 18px; height: 18px; display: inline-block; flex-shrink: 0; fill: currentColor; }
+    .ic-sm { width: 15px; height: 15px; }
+    .ic-md { width: 22px; height: 22px; }
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #m3Canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .bg-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(183, 243, 151, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 35%, transparent 100%);
+      opacity: 0.55;
+    }
+    .bg-shape {
+      position: absolute;
+      opacity: 0.13;
+      color: var(--md-primary);
+      animation: slowSpin 42s linear infinite;
+    }
+    .bg-shape-1 { width: 420px; height: 420px; top: -110px; right: -100px; }
+    .bg-shape-2 { width: 320px; height: 320px; bottom: -90px; left: -90px; color: var(--md-tertiary); animation-direction: reverse; }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    .nav-shell {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      padding: 0 16px;
+      margin-top: 14px;
+    }
+    .navbar {
+      max-width: 948px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px 8px 12px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--md-surface) 80%, transparent);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--md-outline-var);
+      box-shadow: 0 16px 46px rgba(0, 0, 0, 0.42);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--md-on-surface);
+    }
+    .brand-cookie {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      display: grid;
+      place-items: center;
+    }
+    .brand-cookie .cookie-bg { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--md-primary-container); }
+    .brand-cookie .eye-fg { position: relative; width: 24px; height: 24px; }
+    .brand-name { font-weight: 900; font-size: 16px; line-height: 1.08; }
+    .brand-sub { font-size: 11px; color: var(--md-on-surface-var); font-weight: 600; }
+    .nav-right { display: flex; align-items: center; gap: 8px; }
+    .lang-pill {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-var);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+    .palette-picker {
+      display: inline-flex;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+    }
+    .swatch {
+      width: 17px; height: 17px; border-radius: 50%; border: 2px solid transparent; cursor: pointer;
+      transition: transform 0.3s var(--motion-spring);
+    }
+    .swatch.active { border-color: #fff; transform: scale(1.14); }
+    .swatch[data-set="matcha"] { background: #b7f397; }
+    .swatch[data-set="lime"] { background: #d4f970; }
+    .swatch[data-set="mint"] { background: #8ef2c7; }
+    .m3-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      text-decoration: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.32s var(--motion-spring), filter 0.2s, background 0.25s;
+    }
+    .m3-btn:hover { transform: translateY(-2px) scale(1.015); filter: brightness(1.05); }
+    .m3-btn:active { transform: scale(0.97); }
+    .m3-btn-filled { background: var(--md-primary); color: var(--md-on-primary); }
+    .m3-btn-tonal { background: var(--md-primary-container); color: var(--md-on-primary-container); border: 1px solid var(--md-outline-var); }
+    .m3-btn-outlined { background: var(--md-surface-high); color: var(--md-on-surface); border: 1px solid var(--md-outline-var); }
+    .page-head {
+      padding: 48px 0 28px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .page-head h1 {
+      font-size: clamp(30px, 4.4vw, 48px);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 10px;
+    }
+    .page-head p {
+      color: var(--md-on-surface-var);
+      font-size: 15.5px;
+      max-width: 640px;
+    }
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 36px;
+    }
+    .status-card {
+      padding: 20px 22px;
+      border-radius: 30px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-var);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .status-card.online {
+      background: linear-gradient(155deg, color-mix(in srgb, var(--md-primary-container) 72%, var(--md-surface)) 0%, var(--md-surface) 100%);
+      border-color: var(--md-outline-strong);
+    }
+    .status-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--md-on-surface-var);
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      animation: pulseLive 1.8s infinite;
+    }
+    @keyframes pulseLive {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-primary) 65%, transparent); }
+      70% { box-shadow: 0 0 0 9px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .status-val {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      color: var(--md-on-surface);
+    }
+    .status-sub {
+      font-size: 12.5px;
+      color: var(--md-on-surface-var);
+    }
+    .timeline {
+      position: relative;
+      display: grid;
+      gap: 20px;
+      padding-bottom: 56px;
+    }
+    .release-card {
+      padding: 28px;
+      border-radius: 36px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-var);
+      transition: transform 0.34s var(--motion-spring), border-color 0.25s;
+    }
+    .release-card:first-child {
+      border-color: var(--md-outline-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+    }
+    .release-card:hover {
+      border-color: var(--md-outline-strong);
+    }
+    .release-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .release-ver-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .ver-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: 13px;
+      font-weight: 900;
+    }
+    .build-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--md-surface-high);
+      color: var(--md-on-surface);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--md-outline-var);
+    }
+    .release-date {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--md-outline);
+    }
+    .release-card h2 {
+      font-size: clamp(20px, 2.5vw, 26px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+    .release-summary {
+      color: var(--md-on-surface-var);
+      font-size: 14.5px;
+      margin-bottom: 16px;
+    }
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+    .tag-chip {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+      color: var(--md-primary);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .change-list {
+      list-style: none;
+      display: grid;
+      gap: 9px;
+    }
+    .change-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      border-radius: 20px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+      font-size: 14px;
+      color: var(--md-on-surface);
+    }
+    .chg-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .chg-feat { background: var(--md-primary-container); color: var(--md-on-primary-container); }
+    .chg-perf { background: var(--md-tertiary-container); color: var(--md-tertiary); }
+    .chg-fix  { background: #3c3217; color: #ffe094; }
+    footer {
+      padding: 28px 0 42px;
+      border-top: 1px solid var(--md-outline-var);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--md-outline);
+    }
+    footer a { color: var(--md-primary); text-decoration: none; font-weight: 700; }
+    @media (max-width: 760px) {
+      .status-grid { grid-template-columns: 1fr; }
+      .palette-picker { display: none; }
+      .release-card { padding: 20px; border-radius: 28px; }
+    }
+</style>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="shape-cookie" viewBox="0 0 100 100">
+      <path fill="currentColor" d="M97.30,50.00 L96.99,51.54 L96.09,53.02 L94.74,54.41 L93.13,55.68 L91.48,56.85 L90.03,57.96 L88.94,59.08 L88.35,60.28 L88.27,61.61 L88.65,63.12 L89.35,64.81 L90.19,66.65 L90.95,68.55 L91.42,70.43 L91.46,72.16 L90.96,73.65 L89.92,74.82 L88.40,75.66 L86.54,76.18 L84.51,76.48 L82.50,76.67 L80.68,76.91 L79.19,77.34 L78.07,78.07 L77.34,79.19 L76.91,80.68 L76.67,82.50 L76.48,84.51 L76.18,86.54 L75.66,88.40 L74.82,89.92 L73.65,90.96 L72.16,91.46 L70.43,91.42 L68.55,90.95 L66.65,90.19 L64.81,89.35 L63.12,88.65 L61.61,88.27 L60.28,88.35 L59.08,88.94 L57.96,90.03 L56.85,91.48 L55.68,93.13 L54.41,94.74 L53.02,96.09 L51.54,96.99 L50.00,97.30 L48.46,96.99 L46.98,96.09 L45.59,94.74 L44.32,93.13 L43.15,91.48 L42.04,90.03 L40.92,88.94 L39.72,88.35 L38.39,88.27 L36.88,88.65 L35.19,89.35 L33.35,90.19 L31.45,90.95 L29.57,91.42 L27.84,91.46 L26.35,90.96 L25.18,89.92 L24.34,88.40 L23.82,86.54 L23.52,84.51 L23.33,82.50 L23.09,80.68 L22.66,79.19 L21.93,78.07 L20.81,77.34 L19.32,76.91 L17.50,76.67 L15.49,76.48 L13.46,76.18 L11.60,75.66 L10.08,74.82 L9.04,73.65 L8.54,72.16 L8.58,70.43 L9.05,68.55 L9.81,66.65 L10.65,64.81 L11.35,63.12 L11.73,61.61 L11.65,60.28 L11.06,59.08 L9.97,57.96 L8.52,56.85 L6.87,55.68 L5.26,54.41 L3.91,53.02 L3.01,51.54 L2.70,50.00 L3.01,48.46 L3.91,46.98 L5.26,45.59 L6.87,44.32 L8.52,43.15 L9.97,42.04 L11.06,40.92 L11.65,39.72 L11.73,38.39 L11.35,36.88 L10.65,35.19 L9.81,33.35 L9.05,31.45 L8.58,29.57 L8.54,27.84 L9.04,26.35 L10.08,25.18 L11.60,24.34 L13.46,23.82 L15.49,23.52 L17.50,23.33 L19.32,23.09 L20.81,22.66 L21.93,21.93 L22.66,20.81 L23.09,19.32 L23.33,17.50 L23.52,15.49 L23.82,13.46 L24.34,11.60 L25.18,10.08 L26.35,9.04 L27.84,8.54 L29.57,8.58 L31.45,9.05 L33.35,9.81 L35.19,10.65 L36.88,11.35 L38.39,11.73 L39.72,11.65 L40.92,11.06 L42.04,9.97 L43.15,8.52 L44.32,6.87 L45.59,5.26 L46.98,3.91 L48.46,3.01 L50.00,2.70 L51.54,3.01 L53.02,3.91 L54.41,5.26 L55.68,6.87 L56.85,8.52 L57.96,9.97 L59.08,11.06 L60.28,11.65 L61.61,11.73 L63.12,11.35 L64.81,10.65 L66.65,9.81 L68.55,9.05 L70.43,8.58 L72.16,8.54 L73.65,9.04 L74.82,10.08 L75.66,11.60 L76.18,13.46 L76.48,15.49 L76.67,17.50 L76.91,19.32 L77.34,20.81 L78.07,21.93 L79.19,22.66 L80.68,23.09 L82.50,23.33 L84.51,23.52 L86.54,23.82 L88.40,24.34 L89.92,25.18 L90.96,26.35 L91.46,27.84 L91.42,29.57 L90.95,31.45 L90.19,33.35 L89.35,35.19 L88.65,36.88 L88.27,38.39 L88.35,39.72 L88.94,40.92 L90.03,42.04 L91.48,43.15 L93.13,44.32 L94.74,45.59 L96.09,46.98 L96.99,48.46 Z"/>
+    </symbol>
+    <symbol id="shape-burst" viewBox="0 0 100 100">
+      <path fill="currentColor" d="M97.00,50.00 L96.69,51.83 L95.81,53.61 L94.42,55.26 L92.67,56.76 L90.70,58.10 L88.70,59.29 L86.83,60.39 L85.24,61.45 L84.03,62.55 L83.26,63.78 L82.94,65.18 L83.01,66.82 L83.39,68.70 L83.94,70.80 L84.51,73.06 L84.95,75.39 L85.13,77.69 L84.94,79.84 L84.32,81.72 L83.23,83.23 L81.72,84.32 L79.84,84.94 L77.69,85.13 L75.39,84.95 L73.06,84.51 L70.80,83.94 L68.70,83.39 L66.82,83.01 L65.18,82.94 L63.78,83.26 L62.55,84.03 L61.45,85.24 L60.39,86.83 L59.29,88.70 L58.10,90.70 L56.76,92.67 L55.26,94.42 L53.61,95.81 L51.83,96.69 L50.00,97.00 L48.17,96.69 L46.39,95.81 L44.74,94.42 L43.24,92.67 L41.90,90.70 L40.71,88.70 L39.61,86.83 L38.55,85.24 L37.45,84.03 L36.22,83.26 L34.82,82.94 L33.18,83.01 L31.30,83.39 L29.20,83.94 L26.94,84.51 L24.61,84.95 L22.31,85.13 L20.16,84.94 L18.28,84.32 L16.77,83.23 L15.68,81.72 L15.06,79.84 L14.87,77.69 L15.05,75.39 L15.49,73.06 L16.06,70.80 L16.61,68.70 L16.99,66.82 L17.06,65.18 L16.74,63.78 L15.97,62.55 L14.76,61.45 L13.17,60.39 L11.30,59.29 L9.30,58.10 L7.33,56.76 L5.58,55.26 L4.19,53.61 L3.31,51.83 L3.00,50.00 L3.31,48.17 L4.19,46.39 L5.58,44.74 L7.33,43.24 L9.30,41.90 L11.30,40.71 L13.17,39.61 L14.76,38.55 L15.97,37.45 L16.74,36.22 L17.06,34.82 L16.99,33.18 L16.61,31.30 L16.06,29.20 L15.49,26.94 L15.05,24.61 L14.87,22.31 L15.06,20.16 L15.68,18.28 L16.77,16.77 L18.28,15.68 L20.16,15.06 L22.31,14.87 L24.61,15.05 L26.94,15.49 L29.20,16.06 L31.30,16.61 L33.18,16.99 L34.82,17.06 L36.22,16.74 L37.45,15.97 L38.55,14.76 L39.61,13.17 L40.71,11.30 L41.90,9.30 L43.24,7.33 L44.74,5.58 L46.39,4.19 L48.17,3.31 L50.00,3.00 L51.83,3.31 L53.61,4.19 L55.26,5.58 L56.76,7.33 L58.10,9.30 L59.29,11.30 L60.39,13.17 L61.45,14.76 L62.55,15.97 L63.78,16.74 L65.18,17.06 L66.82,16.99 L68.70,16.61 L70.80,16.06 L73.06,15.49 L75.39,15.05 L77.69,14.87 L79.84,15.06 L81.72,15.68 L83.23,16.77 L84.32,18.28 L84.94,20.16 L85.13,22.31 L84.95,24.61 L84.51,26.94 L83.94,29.20 L83.39,31.30 L83.01,33.18 L82.94,34.82 L83.26,36.22 L84.03,37.45 L85.24,38.55 L86.83,39.61 L88.70,40.71 L90.70,41.90 L92.67,43.24 L94.42,44.74 L95.81,46.39 L96.69,48.17 Z"/>
+    </symbol>
+    <symbol id="zekam-eye" viewBox="0 0 108 108">
+      <circle cx="54" cy="54" r="46" fill="#131911"/>
+      <path d="M26.5 68.2 A31 31 0 0 1 75.2 31.8" fill="none" stroke="#D8FAC2" stroke-width="9" stroke-linecap="round"/>
+      <path d="M81.5 39.8 A31 31 0 0 1 32.8 76.2" fill="none" stroke="#7AD459" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="54" cy="54" r="17" fill="#0B100A"/>
+      <circle cx="54" cy="54" r="11.5" fill="#B7F397"/>
+      <circle cx="49.5" cy="49.8" r="3.4" fill="#FFFFFF"/>
+    </symbol>
+    <symbol id="ic-back" viewBox="0 0 24 24"><path d="m7.825 13l4.9 4.9q.3.3.288.7t-.313.7q-.3.275-.7.288t-.7-.288l-6.6-6.6q-.15-.15-.213-.325T4.425 12t.063-.375t.212-.325l6.6-6.6q.275-.275.688-.275t.712.275q.3.3.3.713t-.3.712L7.825 11H19q.425 0 .713.288T20 12t-.288.713T19 13z"/></symbol>
+    <symbol id="ic-update" viewBox="0 0 24 24"><path d="M12 20q-3.35 0-5.675-2.325T4 12t2.325-5.675T12 4q1.725 0 3.3.712T18 6.75V5q0-.425.288-.712T19 4t.713.288T20 5v5q0 .425-.288.713T19 11h-5q-.425 0-.712-.288T13 10t.288-.712T14 9h3.2q-.8-1.4-2.187-2.2T12 6Q9.5 6 7.75 7.75T6 12t1.75 4.25T12 18q1.725 0 3.188-.875T17.35 14.8q.2-.375.563-.537t.737-.013q.425.15.6.563t-.05.812q-.975 1.975-2.85 3.175T12 20"/></symbol>
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 15.575q-.2 0-.375-.062T11.3 15.3l-3.6-3.6q-.3-.3-.288-.7t.288-.7q.3-.3.713-.312t.712.287L11 12.15V5q0-.425.288-.712T12 4t.713.288T13 5v7.15l1.875-1.875q.3-.3.713-.288t.712.313q.275.3.288.7t-.288.7l-3.6 3.6q-.15.15-.325.213t-.375.062M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20z"/></symbol>
+    <symbol id="ic-desktop" viewBox="0 0 24 24"><path d="M4 17q-.825 0-1.412-.587T2 15V5q0-.825.588-1.412T4 3h16q.825 0 1.413.588T22 5v10q0 .825-.587 1.413T20 17h-5v2h2q.425 0 .713.288T18 20t-.288.713T17 21H7q-.425 0-.712-.288T6 20t.288-.712T7 19h2v-2zm0-2h16V5H4z"/></symbol>
+    <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M7 23q-.825 0-1.412-.587T5 21V3q0-.825.588-1.412T7 1h10q.825 0 1.413.588T19 3v18q0 .825-.587 1.413T17 23zm0-5v3h10v-3zm5 2.5q.425 0 .713-.288T13 19.5t-.288-.712T12 18.5t-.712.288T11 19.5t.288.713T12 20.5M7 16h10V6H7zm0-12h10V3H7z"/></symbol>
+  </svg>
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="m3Canvas"></canvas>
+    <div class="bg-dots"></div>
+    <svg class="bg-shape bg-shape-1"><use href="#shape-cookie"/></svg>
+    <svg class="bg-shape bg-shape-2"><use href="#shape-burst"/></svg>
+  </div>
+  <div class="nav-shell">
+    <nav class="navbar">
+      <a class="brand" href="/">
+        <div class="brand-cookie">
+          <svg class="cookie-bg"><use href="#shape-cookie"/></svg>
+          <svg class="eye-fg"><use href="#zekam-eye"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Zekam</div>
+          <div class="brand-sub" id="navSub">Статус обновлений</div>
+        </div>
+      </a>
+      <div class="nav-right">
+        <div class="lang-pill" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="ru" type="button">RU</button>
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+        </div>
+        <div class="palette-picker" title="Material You Dynamic Color">
+          <button class="swatch active" data-set="matcha" type="button" aria-label="Matcha"></button>
+          <button class="swatch" data-set="lime" type="button" aria-label="Lime"></button>
+          <button class="swatch" data-set="mint" type="button" aria-label="Mint"></button>
+        </div>
+        <a class="m3-btn m3-btn-outlined" href="/">
+          <svg class="ic ic-sm"><use href="#ic-back"/></svg>
+          <span id="backBtnTxt">На главную</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+  <main class="container">
+    <header class="page-head">
+      <span class="eyebrow">
+        <svg class="ic ic-sm"><use href="#ic-update"/></svg>
+        <span id="eyebrowTxt">Журнал релизов</span>
+      </span>
+      <h1 id="pageTitle">Статус и история обновлений</h1>
+      <p id="pageDesc">Актуальные сборки Zekam для Windows и Android. Все изменения доставляются пользователям автоматически прямо внутрь приложения.</p>
+    </header>
+    <section class="status-grid" aria-label="Update server status">
+      <div class="status-card online">
+        <div class="status-label"><span class="live-dot"></span><span id="srvLabel">Сервер обновлений</span></div>
+        <div class="status-val" id="srvStatus">Онлайн</div>
+        <div class="status-sub">Cloudflare Edge • zekam.relabsov.ru</div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><svg class="ic ic-sm"><use href="#ic-desktop"/></svg><span id="pcLabel">Windows (ПК)</span></div>
+        <div class="status-val" id="pcVerVal">Build 4</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="status-sub" id="pcSub">Автообновление активно</span>
+          <a class="m3-btn m3-btn-filled" style="padding:7px 13px;font-size:12px;" href="https://zekam.relabsov.ru/Zekam.exe" download>
+            <svg class="ic ic-sm"><use href="#ic-download"/></svg><span>EXE</span>
+          </a>
+        </div>
+      </div>
+      <div class="status-card">
+        <div class="status-label"><svg class="ic ic-sm"><use href="#ic-phone"/></svg><span>Android</span></div>
+        <div class="status-val" id="apkVerVal">Build 4</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="status-sub">Signed Release APK</span>
+          <a class="m3-btn m3-btn-tonal" style="padding:7px 13px;font-size:12px;" href="https://zekam.relabsov.ru/Zekam.apk" download>
+            <svg class="ic ic-sm"><use href="#ic-download"/></svg><span>APK</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <section class="timeline" id="timeline">
+      <div class="release-card" id="loadingCard">Загружаем историю обновлений...</div>
+    </section>
+    <footer>
+      <div>© 2026 <b>Zekam</b> by <a href="https://relabsov.ru">Relabsov</a></div>
+      <div style="display:flex;gap:16px;">
+        <a href="/" id="footHome">Главная</a>
+        <a href="/#report" id="footReport">Сообщить о проблеме</a>
+      </div>
+    </footer>
+  </main>
+  <script>
+document.querySelectorAll('.swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.documentElement.setAttribute('data-palette', btn.dataset.set);
+      });
+    });
+    (function () {
+      const canvas = document.getElementById('m3Canvas');
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const PAL = {
+        matcha: [[122,212,89],[183,243,151],[130,224,198]],
+        lime: [[194,240,68],[212,249,112],[148,226,98]],
+        mint: [[78,222,166],[142,242,199],[183,243,151]]
+      };
+      const orbs = [
+        { bx: 0.16, by: 0.18, r: 0.4, spx: 0.00048, spy: 0.0004, ph: 0, ci: 0, a: 0.30 },
+        { bx: 0.85, by: 0.25, r: 0.36, spx: -0.00042, spy: 0.00045, ph: 2.1, ci: 1, a: 0.24 },
+        { bx: 0.5, by: 0.78, r: 0.42, spx: 0.00038, spy: -0.00036, ph: 4.0, ci: 2, a: 0.18 }
+      ];
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        canvas.width = Math.floor(window.innerWidth * dpr * 0.5);
+        canvas.height = Math.floor(window.innerHeight * dpr * 0.5);
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      function draw(now) {
+        const cw = canvas.width, ch = canvas.height;
+        const cols = PAL[document.documentElement.getAttribute('data-palette') || 'matcha'] || PAL.matcha;
+        ctx.clearRect(0, 0, cw, ch);
+        for (const o of orbs) {
+          const t = reduceMotion ? 0 : now;
+          const x = (o.bx + Math.sin(t * o.spx + o.ph) * 0.12) * cw;
+          const y = (o.by + Math.cos(t * o.spy + o.ph) * 0.1) * ch;
+          const rad = o.r * Math.max(cw, ch);
+          const [r, g, b] = cols[o.ci];
+          const gr = ctx.createRadialGradient(x, y, 0, x, y, rad);
+          gr.addColorStop(0, `rgba(${r},${g},${b},${o.a})`);
+          gr.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = gr;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+        }
+        if (!reduceMotion) requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+    const CL_UI = {
+      ru: {
+        docTitle: 'Статус и история обновлений — Zekam',
+        navSub: 'Статус обновлений',
+        backBtn: 'На главную',
+        eyebrow: 'Журнал релизов',
+        title: 'Статус и история обновлений',
+        desc: 'Актуальные сборки Zekam для Windows и Android. Все изменения доставляются пользователям автоматически прямо внутрь приложения.',
+        srvLabel: 'Сервер обновлений',
+        srvOnline: 'Онлайн',
+        pcLabel: 'Windows (ПК)',
+        pcSub: 'Автообновление активно',
+        footHome: 'Главная',
+        footReport: 'Сообщить о проблеме',
+        loadErr: 'Не удалось загрузить историю релизов. Обнови страницу.',
+        types: {
+          feat: { label: 'Новое', cls: 'chg-feat' },
+          perf: { label: 'Скорость', cls: 'chg-perf' },
+          fix:  { label: 'Фикс', cls: 'chg-fix' }
+        }
+      },
+      en: {
+        docTitle: 'Update Status & Changelog — Zekam',
+        navSub: 'Update status',
+        backBtn: 'Back home',
+        eyebrow: 'Release log',
+        title: 'Update Status & Changelog',
+        desc: 'Latest Zekam builds for Windows and Android. Every update is delivered automatically inside the app.',
+        srvLabel: 'Update server',
+        srvOnline: 'Online',
+        pcLabel: 'Windows (PC)',
+        pcSub: 'Auto-update active',
+        footHome: 'Home',
+        footReport: 'Report an issue',
+        loadErr: 'Could not load release history. Please refresh.',
+        types: {
+          feat: { label: 'New', cls: 'chg-feat' },
+          perf: { label: 'Speed', cls: 'chg-perf' },
+          fix:  { label: 'Fix', cls: 'chg-fix' }
+        }
+      }
+    };
+    function detectLang() {
+      try {
+        const s = localStorage.getItem('zekam_lang');
+        if (s === 'ru' || s === 'en') return s;
+      } catch {}
+      const n = (navigator.language || 'en').toLowerCase();
+      return (n.startsWith('ru') || n.startsWith('uk') || n.startsWith('be')) ? 'ru' : 'en';
+    }
+    let currentLang = detectLang();
+    let cachedReleases = null;
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function pick(val, lang) {
+      if (val && typeof val === 'object' && !Array.isArray(val)) return val[lang] || val.ru || val.en || '';
+      return val || '';
+    }
+    function renderChangelog() {
+      const ui = CL_UI[currentLang] || CL_UI.ru;
+      document.documentElement.lang = currentLang;
+      document.title = ui.docTitle;
+      document.getElementById('navSub').textContent = ui.navSub;
+      document.getElementById('backBtnTxt').textContent = ui.backBtn;
+      document.getElementById('eyebrowTxt').textContent = ui.eyebrow;
+      document.getElementById('pageTitle').textContent = ui.title;
+      document.getElementById('pageDesc').textContent = ui.desc;
+      document.getElementById('srvLabel').textContent = ui.srvLabel;
+      document.getElementById('srvStatus').textContent = ui.srvOnline;
+      document.getElementById('pcLabel').textContent = ui.pcLabel;
+      document.getElementById('pcSub').textContent = ui.pcSub;
+      document.getElementById('footHome').textContent = ui.footHome;
+      document.getElementById('footReport').textContent = ui.footReport;
+      document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === currentLang));
+      if (!cachedReleases) return;
+      const root = document.getElementById('timeline');
+      root.innerHTML = cachedReleases.map((rel) => {
+        const tagsArr = Array.isArray(rel.tags) ? rel.tags : (rel.tags?.[currentLang] || rel.tags?.ru || []);
+        const tagsHtml = tagsArr.map(t => `<span class="tag-chip">${esc(t)}</span>`).join('');
+        const itemsHtml = (rel.changes || []).map(ch => {
+          const meta = ui.types[ch.type] || ui.types.feat;
+          const text = ch[currentLang] || ch.text || ch.ru || '';
+          return `<li class="change-item"><span class="chg-badge ${meta.cls}">${meta.label}</span><span>${esc(text)}</span></li>`;
+        }).join('');
+        return `
+          <article class="release-card">
+            <div class="release-top">
+              <div class="release-ver-wrap">
+                <span class="ver-pill">v${esc(rel.version)}</span>
+                <span class="build-pill">Build ${esc(rel.build)} • ${esc(pick(rel.badge, currentLang))}</span>
+              </div>
+              <span class="release-date">${esc(pick(rel.date, currentLang))}</span>
+            </div>
+            <h2>${esc(pick(rel.title, currentLang))}</h2>
+            <p class="release-summary">${esc(pick(rel.summary, currentLang))}</p>
+            <div class="tag-row">${tagsHtml}</div>
+            <ul class="change-list">${itemsHtml}</ul>
+          </article>
+        `;
+      }).join('');
+    }
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentLang = btn.dataset.lang;
+        try { localStorage.setItem('zekam_lang', currentLang); } catch {}
+        renderChangelog();
+      });
+    });
+    (async function loadData() {
+      renderChangelog();
+      const ts = Date.now();
+      try {
+        const vRes = await fetch('/version.json?t=' + ts);
+        if (vRes.ok) {
+          const v = await vRes.json();
+          document.getElementById('pcVerVal').textContent = `Build ${v.pcBuild}`;
+          document.getElementById('apkVerVal').textContent = `Build ${v.apkBuild}`;
+        }
+      } catch {}
+      try {
+        const cRes = await fetch('/changelog.json?t=' + ts);
+        const data = await cRes.json();
+        cachedReleases = data.releases || [];
+        renderChangelog();
+      } catch {
+        document.getElementById('timeline').innerHTML = `<div class="release-card">${(CL_UI[currentLang]||CL_UI.ru).loadErr}</div>`;
+      }
+    })();
+</script>
+</body>
+</html>

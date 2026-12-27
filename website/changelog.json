@@ -1,0 +1,164 @@
+{
+  "releases": [
+    {
+      "version": "1.3",
+      "build": 5,
+      "date": { "ru": "28 декабря 2026", "en": "Dec 28, 2026" },
+      "badge": { "ru": "Актуальный релиз", "en": "Latest release" },
+      "title": {
+        "ru": "Полная поддержка RU / EN и подготовка к Open-Source",
+        "en": "Full EN / RU Localization & Public Release Readiness"
+      },
+      "summary": {
+        "ru": "Русский и английский интерфейс в ПК-приложении, Android APK и на сайте с автоопределением языка системы.",
+        "en": "Full English and Russian UI across Windows client, Android app, and website with automatic system language detection."
+      },
+      "tags": {
+        "ru": ["RU / EN", "ПК", "Android", "Безопасность"],
+        "en": ["EN / RU", "Windows", "Android", "Security"]
+      },
+      "changes": [
+        {
+          "type": "feat",
+          "ru": "Добавили полноценное переключение RU / EN в ПК-клиенте Zekam (в шапке и настройках) — переведены студия, эффекты, пресеты, гайды и окно обновлений",
+          "en": "Added instant EN / RU language switcher in Zekam Windows client (header & settings) covering Studio, effects, presets, setup guides, and updater"
+        },
+        {
+          "type": "feat",
+          "ru": "Добавили переключатель RU / EN прямо в шапку Android-приложения с автоопределением системного языка",
+          "en": "Added instant EN / RU language switcher in the Android app header with automatic system locale detection"
+        },
+        {
+          "type": "feat",
+          "ru": "Перевели сайт zekam.relabsov.ru и журнал релизов /changelog на два языка",
+          "en": "Localized zekam.relabsov.ru and the /changelog portal into English and Russian"
+        },
+        {
+          "type": "fix",
+          "ru": "Защитили Telegram-бота обратной связи 3 уровнями: Cloudflare Turnstile, строгий Origin и Edge Rate Limit",
+          "en": "Hardened Telegram feedback API with Cloudflare Turnstile verification, strict Origin checks, and Edge Rate Limiting"
+        }
+      ]
+    },
+    {
+      "version": "1.2",
+      "build": 3,
+      "date": { "ru": "27 декабря 2026", "en": "Dec 27, 2026" },
+      "badge": { "ru": "Стабильный", "en": "Stable" },
+      "title": {
+        "ru": "Оптимизация CPU/ОЗУ и встроенные окна обновлений",
+        "en": "Deep CPU/RAM Optimization & In-App Update Popups"
+      },
+      "summary": {
+        "ru": "Глубокая переработка движка Zekam на ПК для минимальной нагрузки в играх, всплывающие окна обновлений и обновлённый сайт.",
+        "en": "Engine overhaul for ultra-low CPU/RAM footprint during gaming, expressive in-app update modals, and redesigned website."
+      },
+      "tags": {
+        "ru": ["Оптимизация", "ПК", "Android", "Автообновление"],
+        "en": ["Performance", "Windows", "Android", "Auto-Update"]
+      },
+      "changes": [
+        {
+          "type": "perf",
+          "ru": "Снизили потребление ОЗУ Zekam.exe с ~188 МБ до 60 МБ Private / 6 МБ Working Set и CPU в фоне до 0.08%",
+          "en": "Cut Zekam.exe RAM usage from ~188 MB to 60 MB Private / 6 MB Working Set and idle CPU down to 0.08%"
+        },
+        {
+          "type": "perf",
+          "ru": "Добавили пул переиспользования 6 МБ видеобуферов, Condvar вместо polling и автоочистку ОЗУ в трее",
+          "en": "Introduced zero-alloc 6 MB video buffer pooling, Condvar wakeups instead of polling, and working-set trimming in tray"
+        },
+        {
+          "type": "perf",
+          "ru": "Адаптивный превью по фокусу окна: 24 FPS в фокусе, 2 FPS за окном игры и 0 FPS в трее — при 1080p 60 FPS в виртуальной камере",
+          "en": "Focus-aware preview throttling: 24 FPS focused, 2 FPS unfocused behind games, 0 FPS minimized — keeping Virtual Cam locked at 1080p 60 FPS"
+        },
+        {
+          "type": "perf",
+          "ru": "Отключили busy-wait spin в ONNX Runtime и перевели загрузку AI-нейросети RVM в ленивый режим (30 Гц маска при 60 FPS видео)",
+          "en": "Disabled ONNX Runtime thread spinning and switched RVM AI matting to lazy-load + 30 Hz inference cadence"
+        },
+        {
+          "type": "feat",
+          "ru": "Добавили заметное Material You окно «Вышло обновление Zekam!» на ПК и Android с прогресс-баром загрузки",
+          "en": "Added expressive Material You in-app update modal with live progress bar on both Windows and Android"
+        }
+      ]
+    },
+    {
+      "version": "1.1",
+      "build": 2,
+      "date": { "ru": "27 декабря 2026", "en": "Dec 27, 2026" },
+      "badge": { "ru": "Стабильный", "en": "Stable" },
+      "title": {
+        "ru": "1-клик автообновление, панель в Discord и фиксы Xiaomi 14T",
+        "en": "1-Click Auto-Updates, Discord Call Bar Controls & Xiaomi 14T Fixes"
+      },
+      "summary": {
+        "ru": "Автообновление через zekam.relabsov.ru, управление камерой прямо из звонка Discord и стабильные 60 FPS на MediaTek Dimensity.",
+        "en": "Self-updating pipeline via zekam.relabsov.ru, native Discord voice-bar controls, and rock-solid 60 FPS on MediaTek Dimensity."
+      },
+      "tags": {
+        "ru": ["Discord", "Android", "Wi-Fi", "Исправления"],
+        "en": ["Discord", "Android", "Wi-Fi", "Fixes"]
+      },
+      "changes": [
+        {
+          "type": "feat",
+          "ru": "Внедрили систему автообновлений в 1 клик для ПК и Android",
+          "en": "Launched 1-click auto-updater for Windows (with auto-restart & BetterDiscord plugin refresh) and Android APK"
+        },
+        {
+          "type": "feat",
+          "ru": "Объединили плагин BetterDiscord ZekamDiscord: 1080p 60 FPS + 14 анимаций Soundboard + зелёная панель управления прямо в баре звонка Discord",
+          "en": "Unified ZekamDiscord BetterDiscord plugin: 1080p 60 FPS + 14 Soundboard FX animations + green control pill inside Discord voice bar"
+        },
+        {
+          "type": "fix",
+          "ru": "Исправили чёрный экран и переключение линз 0.6× / 1× / 2× / 3× на Xiaomi 14T (MT6897) и вернули чёткий H.264 High Profile 11 Мбит/с",
+          "en": "Fixed black screen & multi-lens switching (0.6× / 1× / 2× / 3×) on Xiaomi 14T (MT6897) and restored crisp 11 Mbps H.264 High Profile"
+        },
+        {
+          "type": "fix",
+          "ru": "Добавили Wi-Fi Low-Latency Lock, 40-кадровую очередь отправки и склейку SPS+PPS+IDR без фризов",
+          "en": "Added Wi-Fi Low-Latency Lock, 40-frame Wi-Fi buffer, and SPS+PPS+IDR prepending for stutter-free streaming"
+        }
+      ]
+    },
+    {
+      "version": "1.0",
+      "build": 1,
+      "date": { "ru": "26 декабря 2026", "en": "Dec 26, 2026" },
+      "badge": { "ru": "Первый релиз", "en": "Initial release" },
+      "title": {
+        "ru": "Запуск Zekam — AI-студия и Material You",
+        "en": "Zekam Launch — AI Studio & Material You"
+      },
+      "summary": {
+        "ru": "Фирменный форк с 1080p 60 FPS, нейросетевой вырезкой фона RVM 16:9, свободной трансформацией и Soundboard FX.",
+        "en": "Initial public architecture with 1080p 60 FPS streaming, RVM 16:9 AI background matting, Free Transform, and Soundboard FX."
+      },
+      "tags": {
+        "ru": ["Релиз", "AI Студия", "Material You"],
+        "en": ["Release", "AI Studio", "Material You"]
+      },
+      "changes": [
+        {
+          "type": "feat",
+          "ru": "Фирменный стиль Zekam с логотипом Aperture-Eye и зелёным Pixel Material You интерфейсом на ПК и Android",
+          "en": "Original Zekam identity with Aperture-Eye emblem and green Pixel Material You UI across Windows & Android"
+        },
+        {
+          "type": "feat",
+          "ru": "Встроенная AI-студия на Robust Video Matting 16:9: размытие фона, своя картинка, оверлеи и свободная трансформация мышкой",
+          "en": "Built-in AI Studio powered by Robust Video Matting 16:9: background blur, custom background, overlays, and Photoshop-style Free Transform"
+        },
+        {
+          "type": "feat",
+          "ru": "Интеграция со звуками Discord Soundboard (14 анимаций без просадки FPS) и работа при выключенном экране телефона",
+          "en": "Discord Soundboard integration (14 zero-lag animations) and screen-off background streaming on Android"
+        }
+      ]
+    }
+  ]
+}

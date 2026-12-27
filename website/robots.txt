@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zekam.relabsov.ru/sitemap.xml

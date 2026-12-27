@@ -1,0 +1,26 @@
+# Node / Vite / Tauri
+node_modules/
+dist/
+target/
+*.log
+.DS_Store
+
+# Android / Gradle
+.gradle/
+.idea/
+build/
+local.properties
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Heavy runtime DLLs & models (distributed via GitHub Releases)
+*.dll
+*.exe
+*.lib
+rvm_mobilenetv3*.onnx
+
+# Secrets / Environment
+.env
+.env.*

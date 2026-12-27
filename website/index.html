@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="ru" data-palette="matcha">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Zekam — Смартфон как веб-камера 1080p 60 FPS для Discord и OBS</title>
+  <meta name="description" content="Zekam — бесплатное приложение от Relabsov, превращающее Android-смартфон в плавную 1080p 60 FPS веб-камеру по USB и Wi-Fi. AI-размытие и замена фона, свободная трансформация, Soundboard-анимации и панель управления прямо в Discord." />
+  <meta name="keywords" content="Zekam, Relabsov, вебкамера из телефона, смартфон как вебкамера, android webcam 60 fps, 1080p 60fps webcam discord, виртуальная камера windows, размытие фона вебкамера, betterdiscord 60fps camera, бесплатная вебкамера из андроида, Material You" />
+  <meta name="author" content="Relabsov" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#0B100A" />
+  <link rel="canonical" href="https://zekam.relabsov.ru/" />
+  <link rel="alternate" hreflang="ru" href="https://zekam.relabsov.ru/" />
+  <link rel="alternate" hreflang="en" href="https://zekam.relabsov.ru/" />
+  <link rel="alternate" hreflang="x-default" href="https://zekam.relabsov.ru/" />
+  
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:site_name" content="Zekam" />
+  <meta property="og:url" content="https://zekam.relabsov.ru/" />
+  <meta property="og:title" content="Zekam — Android как веб-камера 1080p 60 FPS для ПК и Discord" />
+  <meta property="og:description" content="Честные 1080p 60 FPS по USB и Wi-Fi без водяных знаков, AI-вырезка и размытие фона, Soundboard-анимации в Discord и ультра-лёгкий Rust-движок." />
+  <meta property="og:image" content="https://zekam.relabsov.ru/og-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Zekam — Веб-камера 1080p 60 FPS из смартфона" />
+  <meta name="twitter:description" content="Бесплатная веб-камера 1080p 60 FPS без лагов, AI-фон, Soundboard FX и панель управления прямо в Discord." />
+  <meta name="twitter:image" content="https://zekam.relabsov.ru/og-banner.png" />
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect x='4' y='4' width='100' height='100' rx='30' fill='%23171E14'/%3E%3Ccircle cx='54' cy='54' r='36' fill='%23222D1E'/%3E%3Ccircle cx='54' cy='54' r='31' fill='%23131911'/%3E%3Cpath d='M31.9 65.1 A25 25 0 0 1 70.9 35.6' fill='none' stroke='%23D8FAC2' stroke-width='7.4' stroke-linecap='round'/%3E%3Cpath d='M76.1 42.9 A25 25 0 0 1 37.1 72.4' fill='none' stroke='%237AD459' stroke-width='7.4' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='54' r='13.8' fill='%2310150E'/%3E%3Ccircle cx='54' cy='54' r='9.4' fill='%23B7F397'/%3E%3Ccircle cx='50.3' cy='50.5' r='2.8' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Zekam","operatingSystem":"Windows 10, Windows 11, Android 8.0+","applicationCategory":"MultimediaApplication","offers":{"@type":"Offer","price":"0","priceCurrency":"RUB"},"author":{"@type":"Person","name":"Relabsov","url":"https://relabsov.ru"},"url":"https://zekam.relabsov.ru/","downloadUrl":"https://zekam.relabsov.ru/Zekam.exe","softwareVersion":"1.2","description":"Превращает Android-смартфон в веб-камеру 1080p 60 FPS для Windows по USB и Wi-Fi с AI-вырезкой фона и интеграцией Discord Soundboard."}</script>
+  <style>
+:root, [data-palette="matcha"] {
+      --md-bg: #0b100a;
+      --md-surface-lowest: #070b06;
+      --md-surface-low: #121811;
+      --md-surface: #171f15;
+      --md-surface-high: #1f2a1d;
+      --md-surface-highest: #293726;
+      --md-primary: #b7f397;
+      --md-on-primary: #0f3004;
+      --md-primary-container: #284b1d;
+      --md-on-primary-container: #d3ffba;
+      --md-secondary: #bdd0b4;
+      --md-secondary-container: #2f3e2a;
+      --md-on-secondary-container: #d9ecd0;
+      --md-tertiary: #a2e8d6;
+      --md-tertiary-container: #1c3e36;
+      --md-on-surface: #e8f0e4;
+      --md-on-surface-var: #b6c4b0;
+      --md-outline: #798774;
+      --md-outline-var: rgba(183, 243, 151, 0.14);
+      --md-outline-strong: rgba(183, 243, 151, 0.32);
+      --glow-1: rgba(124, 219, 86, 0.22);
+      --glow-2: rgba(183, 243, 151, 0.15);
+      --glow-3: rgba(162, 232, 214, 0.14);
+    }
+    [data-palette="lime"] {
+      --md-bg: #0d1008;
+      --md-surface-lowest: #090b05;
+      --md-surface-low: #15190e;
+      --md-surface: #1b2112;
+      --md-surface-high: #252d19;
+      --md-surface-highest: #313b21;
+      --md-primary: #d4f970;
+      --md-on-primary: #213000;
+      --md-primary-container: #3b4f0b;
+      --md-on-primary-container: #ecffad;
+      --md-secondary: #cbd0b0;
+      --md-secondary-container: #383e26;
+      --md-on-secondary-container: #e6eccb;
+      --md-tertiary: #b7f397;
+      --md-tertiary-container: #264319;
+      --md-on-surface: #eef2e2;
+      --md-on-surface-var: #bfc5ac;
+      --md-outline: #828870;
+      --md-outline-var: rgba(212, 249, 112, 0.15);
+      --md-outline-strong: rgba(212, 249, 112, 0.34);
+      --glow-1: rgba(191, 242, 66, 0.22);
+      --glow-2: rgba(212, 249, 112, 0.14);
+      --glow-3: rgba(154, 232, 115, 0.14);
+    }
+    [data-palette="mint"] {
+      --md-bg: #08110e;
+      --md-surface-lowest: #050b09;
+      --md-surface-low: #0f1a16;
+      --md-surface: #14221d;
+      --md-surface-high: #1c2e28;
+      --md-surface-highest: #253b33;
+      --md-primary: #8ef2c7;
+      --md-on-primary: #003120;
+      --md-primary-container: #124d38;
+      --md-on-primary-container: #baffdf;
+      --md-secondary: #b0cfc2;
+      --md-secondary-container: #274037;
+      --md-on-secondary-container: #ccebe0;
+      --md-tertiary: #b7f397;
+      --md-tertiary-container: #23431c;
+      --md-on-surface: #e4f2ec;
+      --md-on-surface-var: #aec5bc;
+      --md-outline: #6f877e;
+      --md-outline-var: rgba(142, 242, 199, 0.15);
+      --md-outline-strong: rgba(142, 242, 199, 0.34);
+      --glow-1: rgba(88, 224, 168, 0.22);
+      --glow-2: rgba(142, 242, 199, 0.15);
+      --glow-3: rgba(183, 243, 151, 0.14);
+    }
+    :root {
+      --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --motion-emphasized: cubic-bezier(0.2, 0, 0, 1);
+      --motion-decel: cubic-bezier(0.05, 0.7, 0.1, 1);
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      scroll-behavior: smooth;
+      background: var(--md-bg);
+      color: var(--md-on-surface);
+      font-family: 'Onest', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      transition: background-color 0.55s var(--motion-emphasized), color 0.4s;
+    }
+    body {
+      min-height: 100vh;
+      overflow-x: hidden;
+      background: var(--md-bg);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ic {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+      flex-shrink: 0;
+      fill: currentColor;
+    }
+    .ic-sm { width: 16px; height: 16px; }
+    .ic-md { width: 22px; height: 22px; }
+    .ic-lg { width: 28px; height: 28px; }
+    .bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #m3Canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.95;
+    }
+    .bg-dots {
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(183, 243, 151, 0.09) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 25%, black 35%, transparent 100%);
+      opacity: 0.55;
+    }
+    .bg-shape {
+      position: absolute;
+      will-change: transform;
+      opacity: 0.14;
+      color: var(--md-primary);
+      transition: color 0.6s var(--motion-emphasized);
+    }
+    .bg-shape-cookie {
+      width: 440px;
+      height: 440px;
+      top: -110px;
+      right: -95px;
+      animation: slowSpin 42s linear infinite;
+    }
+    .bg-shape-burst {
+      width: 340px;
+      height: 340px;
+      top: 42vh;
+      left: -130px;
+      color: var(--md-tertiary);
+      opacity: 0.11;
+      animation: slowSpinReverse 36s linear infinite;
+    }
+    .bg-shape-flower {
+      width: 390px;
+      height: 390px;
+      bottom: -120px;
+      right: 12%;
+      opacity: 0.1;
+      animation: floatSpin 28s ease-in-out infinite alternate;
+    }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.06); }
+      to { transform: rotate(360deg) scale(1); }
+    }
+    @keyframes slowSpinReverse {
+      from { transform: rotate(360deg) translateY(0px); }
+      50% { transform: rotate(180deg) translateY(28px); }
+      to { transform: rotate(0deg) translateY(0px); }
+    }
+    @keyframes floatSpin {
+      from { transform: translate(0, 0) rotate(0deg) scale(0.96); }
+      to { transform: translate(-36px, -24px) rotate(68deg) scale(1.08); }
+    }
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 22px;
+    }
+    .nav-shell {
+      position: sticky;
+      top: 14px;
+      z-index: 50;
+      padding: 0 16px;
+      margin-top: 14px;
+    }
+    .navbar {
+      max-width: 1126px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 8px 10px 8px 12px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--md-surface) 78%, transparent);
+      backdrop-filter: blur(22px) saturate(135%);
+      -webkit-backdrop-filter: blur(22px) saturate(135%);
+      border: 1px solid var(--md-outline-var);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.42);
+      transition: background 0.45s, border-color 0.45s;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--md-on-surface);
+      padding-right: 6px;
+    }
+    .brand-cookie {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.55s var(--motion-spring);
+    }
+    .brand:hover .brand-cookie {
+      transform: rotate(30deg) scale(1.08);
+    }
+    .brand-cookie .cookie-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--md-primary-container);
+    }
+    .brand-cookie .eye-fg {
+      position: relative;
+      width: 26px;
+      height: 26px;
+    }
+    .brand-name {
+      font-weight: 900;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+    }
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--md-on-surface-var);
+    }
+    .nav-pills {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--md-surface-lowest) 65%, transparent);
+    }
+    .nav-pills a {
+      text-decoration: none;
+      color: var(--md-on-surface-var);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 999px;
+      transition: background 0.28s var(--motion-emphasized), color 0.25s, border-radius 0.3s var(--motion-spring);
+    }
+    .nav-pills a:hover {
+      background: var(--md-surface-high);
+      color: var(--md-primary);
+    }
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-pill {
+      display: inline-flex;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-var);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .lang-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+    .palette-picker {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+    }
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.35s var(--motion-spring), border-color 0.25s;
+    }
+    .swatch:hover { transform: scale(1.18); }
+    .swatch.active {
+      transform: scale(1.15);
+      border-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(255,255,255,0.2);
+    }
+    .swatch[data-set="matcha"] { background: #b7f397; }
+    .swatch[data-set="lime"]   { background: #d4f970; }
+    .swatch[data-set="mint"]   { background: #8ef2c7; }
+    .m3-btn {
+      position: relative;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      border: none;
+      text-decoration: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition:
+        transform 0.34s var(--motion-spring),
+        background-color 0.28s,
+        box-shadow 0.28s,
+        filter 0.22s,
+        color 0.25s;
+    }
+    .m3-btn:hover {
+      transform: translateY(-2px) scale(1.015);
+      filter: brightness(1.05);
+    }
+    .m3-btn:active {
+      transform: scale(0.97);
+    }
+    .m3-btn-filled {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      box-shadow: 0 10px 30px color-mix(in srgb, var(--md-primary) 26%, transparent);
+    }
+    .m3-btn-filled:hover {
+      box-shadow: 0 16px 38px color-mix(in srgb, var(--md-primary) 38%, transparent);
+    }
+    .m3-btn-tonal {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border: 1px solid var(--md-outline-var);
+    }
+    .m3-btn-tonal:hover {
+      background: color-mix(in srgb, var(--md-primary-container) 82%, var(--md-primary));
+    }
+    .m3-btn-outlined {
+      background: color-mix(in srgb, var(--md-surface-high) 70%, transparent);
+      color: var(--md-on-surface);
+      border: 1px solid var(--md-outline-strong);
+    }
+    .m3-btn-outlined:hover {
+      background: var(--md-surface-highest);
+      color: var(--md-primary);
+    }
+    .m3-btn-lg {
+      padding: 16px 28px;
+      font-size: 15px;
+    }
+    .m3-btn-sm {
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+      animation: rippleAnim 0.58s var(--motion-decel) forwards;
+    }
+    @keyframes rippleAnim {
+      to { transform: scale(4); opacity: 0; }
+    }
+    .hero {
+      padding: 56px 0 38px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 34px;
+      align-items: center;
+    }
+    .expressive-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 16px 7px 9px;
+      border-radius: 999px;
+      background: var(--md-surface-high);
+      border: 1px solid var(--md-outline-strong);
+      color: var(--md-primary);
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .expressive-pill-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      display: grid;
+      place-items: center;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 4.3vw, 52px);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 18px;
+    }
+    .hero h1 .m3-highlight {
+      display: inline-block;
+      color: var(--md-primary);
+      position: relative;
+    }
+    .hero-desc {
+      font-size: clamp(15.5px, 1.65vw, 17.5px);
+      color: var(--md-on-surface-var);
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .stat-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border-radius: 20px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--md-on-surface-var);
+      transition: transform 0.32s var(--motion-spring), border-color 0.25s;
+    }
+    .stat-pill:hover {
+      transform: translateY(-2px);
+      border-color: var(--md-outline-strong);
+    }
+    .stat-pill .ic {
+      color: var(--md-primary);
+    }
+    .stat-pill b {
+      color: var(--md-on-surface);
+    }
+    .sim-card {
+      position: relative;
+      border-radius: 38px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-strong);
+      padding: 20px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transition: border-color 0.45s, background 0.45s;
+    }
+    .sim-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--md-surface-lowest);
+      border: 1px solid var(--md-outline-var);
+      margin-bottom: 14px;
+    }
+    .sim-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-on-surface);
+    }
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--md-primary);
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-primary) 70%, transparent);
+      animation: pulseLive 1.8s infinite;
+    }
+    @keyframes pulseLive {
+      0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--md-primary) 65%, transparent); }
+      70% { box-shadow: 0 0 0 9px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .sim-vcam-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .sim-viewport {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      border-radius: 28px;
+      background: var(--md-surface-lowest);
+      border: 1px solid var(--md-outline-var);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sim-room-bg {
+      position: absolute;
+      inset: -16%;
+      background:
+        radial-gradient(circle at 20% 24%, color-mix(in srgb, var(--md-primary) 34%, transparent), transparent 44%),
+        radial-gradient(circle at 80% 76%, color-mix(in srgb, var(--md-tertiary) 28%, transparent), transparent 46%),
+        radial-gradient(circle at 76% 22%, rgba(255, 255, 255, 0.06), transparent 28%),
+        linear-gradient(145deg, #1b2a17 0%, #0d140c 100%);
+      transition: filter 0.45s var(--motion-emphasized), transform 0.55s var(--motion-spring);
+    }
+    .sim-viewport.blur-on .sim-room-bg {
+      filter: blur(16px) brightness(0.75);
+    }
+    .sim-subject {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.5s var(--motion-spring);
+    }
+    .cookie-emblem {
+      position: relative;
+      width: 122px;
+      height: 122px;
+      display: grid;
+      place-items: center;
+    }
+    .cookie-emblem .cookie-outer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--md-primary-container);
+      animation: slowSpin 24s linear infinite;
+      filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.45));
+    }
+    .cookie-emblem .eye-center {
+      position: relative;
+      width: 72px;
+      height: 72px;
+      z-index: 2;
+    }
+    .sim-label {
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(11, 16, 10, 0.72);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--md-outline-var);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-on-primary-container);
+    }
+    .sim-fx-burst {
+      position: absolute;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 22px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-140%) scale(0.8);
+    }
+    .sim-fx-burst.play {
+      animation: soundFxDrive 1.35s var(--motion-emphasized) forwards;
+    }
+    @keyframes soundFxDrive {
+      0% { opacity: 0; transform: translateX(-140%) scale(0.82) rotate(-4deg); }
+      18% { opacity: 1; transform: translateX(0%) scale(1.06) rotate(2deg); }
+      45% { opacity: 1; transform: translateX(6%) scale(1) rotate(0deg); }
+      100% { opacity: 0; transform: translateX(130%) scale(0.9) rotate(4deg); }
+    }
+    .sim-dock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .lens-switcher {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--md-surface-lowest);
+      border: 1px solid var(--md-outline-var);
+    }
+    .lens-btn {
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-var);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s var(--motion-spring);
+    }
+    .lens-btn.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+    }
+    .sim-toggles {
+      display: flex;
+      gap: 6px;
+    }
+    .mini-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--md-outline-var);
+      background: var(--md-surface-high);
+      color: var(--md-on-surface);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.3s var(--motion-spring);
+    }
+    .mini-toggle:hover {
+      border-color: var(--md-outline-strong);
+      background: var(--md-surface-highest);
+    }
+    .mini-toggle.active {
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border-color: var(--md-primary);
+    }
+    section {
+      padding: 60px 0;
+    }
+    .section-head {
+      max-width: 700px;
+      margin-bottom: 30px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .section-head h2 {
+      font-size: clamp(28px, 3.8vw, 44px);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.08;
+      margin-bottom: 10px;
+    }
+    .section-head p {
+      color: var(--md-on-surface-var);
+      font-size: 16px;
+    }
+    .m3-segmented {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px;
+      border-radius: 32px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+      margin-bottom: 24px;
+    }
+    .seg-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      color: var(--md-on-surface-var);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 19px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.32s var(--motion-spring);
+    }
+    .seg-tab:hover {
+      color: var(--md-on-surface);
+      background: var(--md-surface-high);
+    }
+    .seg-tab.active {
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      box-shadow: 0 8px 24px color-mix(in srgb, var(--md-primary) 26%, transparent);
+    }
+    .showcase-card {
+      display: none;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      padding: 30px;
+      border-radius: 38px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-var);
+      animation: panelSpring 0.45s var(--motion-spring);
+    }
+    .showcase-card.active {
+      display: grid;
+    }
+    @keyframes panelSpring {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .showcase-copy h3 {
+      font-size: clamp(22px, 2.5vw, 28px);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .showcase-copy p {
+      color: var(--md-on-surface-var);
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+    .m3-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+    }
+    .m3-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border-radius: 22px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+      font-size: 14px;
+    }
+    .list-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 11px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .sub-bento {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-content: center;
+    }
+    .tile {
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      border-radius: 28px;
+      background: var(--md-surface-high);
+      border: 1px solid var(--md-outline-var);
+      transition: transform 0.34s var(--motion-spring), border-color 0.25s;
+    }
+    .tile:hover {
+      transform: translateY(-4px);
+      border-color: var(--md-outline-strong);
+    }
+    .tile.wide {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--md-primary-container) 0%, var(--md-surface-high) 100%);
+    }
+    .tile-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--md-surface-lowest);
+      color: var(--md-primary);
+      display: grid;
+      place-items: center;
+      margin-bottom: 12px;
+      border: 1px solid var(--md-outline-var);
+    }
+    .tile h4 {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .tile p {
+      font-size: 13.5px;
+      color: var(--md-on-surface-var);
+    }
+    .bento-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .m3-card {
+      position: relative;
+      overflow: hidden;
+      padding: 26px;
+      border-radius: 34px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-var);
+      transition: transform 0.34s var(--motion-spring), border-color 0.25s;
+    }
+    .m3-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--md-primary) 13%, transparent), transparent 60%);
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .m3-card:hover::after {
+      opacity: 1;
+    }
+    .m3-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--md-outline-strong);
+    }
+    .m3-card.accent-card {
+      background: linear-gradient(155deg, color-mix(in srgb, var(--md-primary-container) 78%, var(--md-surface)) 0%, var(--md-surface) 100%);
+      border-color: var(--md-outline-strong);
+    }
+    .icon-cookie {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+      color: var(--md-on-primary-container);
+    }
+    .icon-cookie .shape-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      color: var(--md-primary-container);
+      transition: transform 0.55s var(--motion-spring);
+    }
+    .m3-card:hover .icon-cookie .shape-bg {
+      transform: rotate(36deg) scale(1.06);
+    }
+    .icon-cookie .ic {
+      position: relative;
+      z-index: 2;
+      color: var(--md-primary);
+    }
+    .m3-card h3 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .m3-card p {
+      font-size: 14px;
+      color: var(--md-on-surface-var);
+    }
+    .dl-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .dl-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dl-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--md-surface-lowest);
+      border: 1px solid var(--md-outline-var);
+      color: var(--md-primary);
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .dl-meta {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--md-outline);
+      font-weight: 600;
+    }
+    .debug-strip {
+      margin-top: 16px;
+      padding: 18px 24px;
+      border-radius: 28px;
+      background: var(--md-surface-low);
+      border: 1px solid var(--md-outline-var);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .debug-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      max-width: 720px;
+    }
+    .debug-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 15px;
+      background: var(--md-surface-high);
+      color: var(--md-primary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .debug-left p {
+      font-size: 13.5px;
+      color: var(--md-on-surface-var);
+    }
+    .step-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--md-primary);
+      color: var(--md-on-primary);
+      font-size: 18px;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      margin-bottom: 16px;
+    }
+    .report-card {
+      position: relative;
+      overflow: hidden;
+      padding: 36px;
+      border-radius: 40px;
+      background: linear-gradient(135deg, var(--md-primary-container) 0%, var(--md-surface) 65%);
+      border: 1px solid var(--md-outline-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .report-card h2 {
+      font-size: clamp(24px, 3.2vw, 34px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin-bottom: 8px;
+    }
+    .report-card p {
+      color: var(--md-on-surface-var);
+      font-size: 15px;
+      max-width: 560px;
+    }
+    footer {
+      padding: 34px 0 48px;
+      margin-top: 24px;
+      border-top: 1px solid var(--md-outline-var);
+      color: var(--md-outline);
+      font-size: 13.5px;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      align-items: center;
+    }
+    .footer-nav a, .footer-nav button {
+      background: none;
+      border: none;
+      color: var(--md-on-surface-var);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+    .footer-nav a:hover, .footer-nav button:hover {
+      color: var(--md-primary);
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(26px) scale(0.985);
+      transition: opacity 0.7s var(--motion-decel), transform 0.7s var(--motion-decel);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 6, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeOverlay 0.22s ease;
+    }
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal {
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 36px;
+      background: var(--md-surface);
+      border: 1px solid var(--md-outline-strong);
+      padding: 28px;
+      box-shadow: 0 36px 96px rgba(0, 0, 0, 0.68);
+      animation: dialogSpring 0.38s var(--motion-spring);
+    }
+    @keyframes dialogSpring {
+      from { opacity: 0; transform: scale(0.92) translateY(18px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .modal-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .modal-title-wrap h3 {
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: var(--md-surface-high);
+      color: var(--md-on-surface);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.25s var(--motion-spring), background 0.2s;
+    }
+    .close-btn:hover {
+      transform: rotate(90deg);
+      background: var(--md-surface-highest);
+    }
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--md-primary);
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      border-radius: 20px;
+      border: 1px solid var(--md-outline-var);
+      background: var(--md-surface-lowest);
+      color: var(--md-on-surface);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 12px 15px;
+      outline: none;
+      transition: border-color 0.22s, box-shadow 0.22s;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--md-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--md-primary) 20%, transparent);
+    }
+    .field textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    .modal-actions .m3-btn {
+      flex: 1;
+      min-width: 190px;
+    }
+    .snackbar {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(28px) scale(0.95);
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 22px;
+      border-radius: 999px;
+      background: var(--md-primary-container);
+      color: var(--md-on-primary-container);
+      border: 1px solid var(--md-outline-strong);
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 150;
+      transition: all 0.36s var(--motion-spring);
+    }
+    .snackbar.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    @media (max-width: 960px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 34px;
+      }
+      .showcase-card.active {
+        grid-template-columns: 1fr;
+      }
+      .bento-3 {
+        grid-template-columns: 1fr;
+      }
+      .nav-pills {
+        display: none;
+      }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 15px; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .m3-btn { width: 100%; }
+      .sub-bento { grid-template-columns: 1fr; }
+      .tile.wide { grid-column: span 1; }
+      .form-row { grid-template-columns: 1fr; }
+      .report-card { padding: 24px 20px; border-radius: 30px; }
+      .sim-card { padding: 14px; border-radius: 30px; }
+      .palette-picker { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+</style>
+</head>
+<body>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="shape-cookie" viewBox="0 0 100 100">
+      <path fill="currentColor" d="M97.30,50.00 L96.99,51.54 L96.09,53.02 L94.74,54.41 L93.13,55.68 L91.48,56.85 L90.03,57.96 L88.94,59.08 L88.35,60.28 L88.27,61.61 L88.65,63.12 L89.35,64.81 L90.19,66.65 L90.95,68.55 L91.42,70.43 L91.46,72.16 L90.96,73.65 L89.92,74.82 L88.40,75.66 L86.54,76.18 L84.51,76.48 L82.50,76.67 L80.68,76.91 L79.19,77.34 L78.07,78.07 L77.34,79.19 L76.91,80.68 L76.67,82.50 L76.48,84.51 L76.18,86.54 L75.66,88.40 L74.82,89.92 L73.65,90.96 L72.16,91.46 L70.43,91.42 L68.55,90.95 L66.65,90.19 L64.81,89.35 L63.12,88.65 L61.61,88.27 L60.28,88.35 L59.08,88.94 L57.96,90.03 L56.85,91.48 L55.68,93.13 L54.41,94.74 L53.02,96.09 L51.54,96.99 L50.00,97.30 L48.46,96.99 L46.98,96.09 L45.59,94.74 L44.32,93.13 L43.15,91.48 L42.04,90.03 L40.92,88.94 L39.72,88.35 L38.39,88.27 L36.88,88.65 L35.19,89.35 L33.35,90.19 L31.45,90.95 L29.57,91.42 L27.84,91.46 L26.35,90.96 L25.18,89.92 L24.34,88.40 L23.82,86.54 L23.52,84.51 L23.33,82.50 L23.09,80.68 L22.66,79.19 L21.93,78.07 L20.81,77.34 L19.32,76.91 L17.50,76.67 L15.49,76.48 L13.46,76.18 L11.60,75.66 L10.08,74.82 L9.04,73.65 L8.54,72.16 L8.58,70.43 L9.05,68.55 L9.81,66.65 L10.65,64.81 L11.35,63.12 L11.73,61.61 L11.65,60.28 L11.06,59.08 L9.97,57.96 L8.52,56.85 L6.87,55.68 L5.26,54.41 L3.91,53.02 L3.01,51.54 L2.70,50.00 L3.01,48.46 L3.91,46.98 L5.26,45.59 L6.87,44.32 L8.52,43.15 L9.97,42.04 L11.06,40.92 L11.65,39.72 L11.73,38.39 L11.35,36.88 L10.65,35.19 L9.81,33.35 L9.05,31.45 L8.58,29.57 L8.54,27.84 L9.04,26.35 L10.08,25.18 L11.60,24.34 L13.46,23.82 L15.49,23.52 L17.50,23.33 L19.32,23.09 L20.81,22.66 L21.93,21.93 L22.66,20.81 L23.09,19.32 L23.33,17.50 L23.52,15.49 L23.82,13.46 L24.34,11.60 L25.18,10.08 L26.35,9.04 L27.84,8.54 L29.57,8.58 L31.45,9.05 L33.35,9.81 L35.19,10.65 L36.88,11.35 L38.39,11.73 L39.72,11.65 L40.92,11.06 L42.04,9.97 L43.15,8.52 L44.32,6.87 L45.59,5.26 L46.98,3.91 L48.46,3.01 L50.00,2.70 L51.54,3.01 L53.02,3.91 L54.41,5.26 L55.68,6.87 L56.85,8.52 L57.96,9.97 L59.08,11.06 L60.28,11.65 L61.61,11.73 L63.12,11.35 L64.81,10.65 L66.65,9.81 L68.55,9.05 L70.43,8.58 L72.16,8.54 L73.65,9.04 L74.82,10.08 L75.66,11.60 L76.18,13.46 L76.48,15.49 L76.67,17.50 L76.91,19.32 L77.34,20.81 L78.07,21.93 L79.19,22.66 L80.68,23.09 L82.50,23.33 L84.51,23.52 L86.54,23.82 L88.40,24.34 L89.92,25.18 L90.96,26.35 L91.46,27.84 L91.42,29.57 L90.95,31.45 L90.19,33.35 L89.35,35.19 L88.65,36.88 L88.27,38.39 L88.35,39.72 L88.94,40.92 L90.03,42.04 L91.48,43.15 L93.13,44.32 L94.74,45.59 L96.09,46.98 L96.99,48.46 Z"/>
+    </symbol>
+    
+    <symbol id="shape-burst" viewBox="0 0 100 100">
+      <path fill="currentColor" d="M97.00,50.00 L96.69,51.83 L95.81,53.61 L94.42,55.26 L92.67,56.76 L90.70,58.10 L88.70,59.29 L86.83,60.39 L85.24,61.45 L84.03,62.55 L83.26,63.78 L82.94,65.18 L83.01,66.82 L83.39,68.70 L83.94,70.80 L84.51,73.06 L84.95,75.39 L85.13,77.69 L84.94,79.84 L84.32,81.72 L83.23,83.23 L81.72,84.32 L79.84,84.94 L77.69,85.13 L75.39,84.95 L73.06,84.51 L70.80,83.94 L68.70,83.39 L66.82,83.01 L65.18,82.94 L63.78,83.26 L62.55,84.03 L61.45,85.24 L60.39,86.83 L59.29,88.70 L58.10,90.70 L56.76,92.67 L55.26,94.42 L53.61,95.81 L51.83,96.69 L50.00,97.00 L48.17,96.69 L46.39,95.81 L44.74,94.42 L43.24,92.67 L41.90,90.70 L40.71,88.70 L39.61,86.83 L38.55,85.24 L37.45,84.03 L36.22,83.26 L34.82,82.94 L33.18,83.01 L31.30,83.39 L29.20,83.94 L26.94,84.51 L24.61,84.95 L22.31,85.13 L20.16,84.94 L18.28,84.32 L16.77,83.23 L15.68,81.72 L15.06,79.84 L14.87,77.69 L15.05,75.39 L15.49,73.06 L16.06,70.80 L16.61,68.70 L16.99,66.82 L17.06,65.18 L16.74,63.78 L15.97,62.55 L14.76,61.45 L13.17,60.39 L11.30,59.29 L9.30,58.10 L7.33,56.76 L5.58,55.26 L4.19,53.61 L3.31,51.83 L3.00,50.00 L3.31,48.17 L4.19,46.39 L5.58,44.74 L7.33,43.24 L9.30,41.90 L11.30,40.71 L13.17,39.61 L14.76,38.55 L15.97,37.45 L16.74,36.22 L17.06,34.82 L16.99,33.18 L16.61,31.30 L16.06,29.20 L15.49,26.94 L15.05,24.61 L14.87,22.31 L15.06,20.16 L15.68,18.28 L16.77,16.77 L18.28,15.68 L20.16,15.06 L22.31,14.87 L24.61,15.05 L26.94,15.49 L29.20,16.06 L31.30,16.61 L33.18,16.99 L34.82,17.06 L36.22,16.74 L37.45,15.97 L38.55,14.76 L39.61,13.17 L40.71,11.30 L41.90,9.30 L43.24,7.33 L44.74,5.58 L46.39,4.19 L48.17,3.31 L50.00,3.00 L51.83,3.31 L53.61,4.19 L55.26,5.58 L56.76,7.33 L58.10,9.30 L59.29,11.30 L60.39,13.17 L61.45,14.76 L62.55,15.97 L63.78,16.74 L65.18,17.06 L66.82,16.99 L68.70,16.61 L70.80,16.06 L73.06,15.49 L75.39,15.05 L77.69,14.87 L79.84,15.06 L81.72,15.68 L83.23,16.77 L84.32,18.28 L84.94,20.16 L85.13,22.31 L84.95,24.61 L84.51,26.94 L83.94,29.20 L83.39,31.30 L83.01,33.18 L82.94,34.82 L83.26,36.22 L84.03,37.45 L85.24,38.55 L86.83,39.61 L88.70,40.71 L90.70,41.90 L92.67,43.24 L94.42,44.74 L95.81,46.39 L96.69,48.17 Z"/>
+    </symbol>
+    
+    <symbol id="zekam-eye" viewBox="0 0 108 108">
+      <circle cx="54" cy="54" r="46" fill="#131911"/>
+      <path d="M26.5 68.2 A31 31 0 0 1 75.2 31.8" fill="none" stroke="#D8FAC2" stroke-width="9" stroke-linecap="round"/>
+      <path d="M81.5 39.8 A31 31 0 0 1 32.8 76.2" fill="none" stroke="#7AD459" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="54" cy="54" r="17" fill="#0B100A"/>
+      <circle cx="54" cy="54" r="11.5" fill="#B7F397"/>
+      <circle cx="49.5" cy="49.8" r="3.4" fill="#FFFFFF"/>
+    </symbol>
+    
+    <symbol id="ic-download" viewBox="0 0 24 24"><path d="M12 15.575q-.2 0-.375-.062T11.3 15.3l-3.6-3.6q-.3-.3-.288-.7t.288-.7q.3-.3.713-.312t.712.287L11 12.15V5q0-.425.288-.712T12 4t.713.288T13 5v7.15l1.875-1.875q.3-.3.713-.288t.712.313q.275.3.288.7t-.288.7l-3.6 3.6q-.15.15-.325.213t-.375.062M6 20q-.825 0-1.412-.587T4 18v-2q0-.425.288-.712T5 15t.713.288T6 16v2h12v-2q0-.425.288-.712T19 15t.713.288T20 16v2q0 .825-.587 1.413T18 20z"/></symbol>
+    <symbol id="ic-desktop" viewBox="0 0 24 24"><path d="M4 17q-.825 0-1.412-.587T2 15V5q0-.825.588-1.412T4 3h16q.825 0 1.413.588T22 5v10q0 .825-.587 1.413T20 17h-5v2h2q.425 0 .713.288T18 20t-.288.713T17 21H7q-.425 0-.712-.288T6 20t.288-.712T7 19h2v-2zm0-2h16V5H4z"/></symbol>
+    <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M7 23q-.825 0-1.412-.587T5 21V3q0-.825.588-1.412T7 1h10q.825 0 1.413.588T19 3v18q0 .825-.587 1.413T17 23zm0-5v3h10v-3zm5 2.5q.425 0 .713-.288T13 19.5t-.288-.712T12 18.5t-.712.288T11 19.5t.288.713T12 20.5M7 16h10V6H7zm0-12h10V3H7z"/></symbol>
+    <symbol id="ic-videocam" viewBox="0 0 24 24"><path d="M4 20q-.825 0-1.412-.587T2 18V6q0-.825.588-1.412T4 4h12q.825 0 1.413.588T18 6v4.5l3.15-3.15q.35-.35.8-.175T22.4 8v8q0 .55-.45.725t-.8-.175L18 13.5V18q0 .825-.587 1.413T16 20zm0-2h12V6H4z"/></symbol>
+    <symbol id="ic-blur" viewBox="0 0 24 24"><path d="M12 22q-3.425 0-5.712-2.287T4 14q0-2.55 1.788-5.162T11.15 2.75q.35-.35.85-.35t.85.35q3.575 3.475 5.363 6.088T20 14q0 3.425-2.287 5.713T12 22m0-2q2.5 0 4.25-1.737T18 14q0-1.85-1.437-4.087T12 4.825V20z"/></symbol>
+    <symbol id="ic-sparkle" viewBox="0 0 24 24"><path d="m10.6 16.2l1.4-3.2l3.2-1.4l-3.2-1.4L10.6 7l-1.4 3.2L6 11.6l3.2 1.4zM12 22q-.425 0-.75-.275t-.425-.7l-1.35-4.5l-4.5-1.35q-.425-.1-.7-.425T4 14t.275-.75t.7-.425l4.5-1.35l1.35-4.5q.1-.425.425-.7T12 6t.75.275t.425.7l1.35 4.5l4.5 1.35q.425.1.7.425T20 14t-.275.75t-.7.425l-4.5 1.35l-1.35 4.5q-.1.425-.425.7T12 22m7-14l-.95-2.05L16 5l2.05-.95L19 2l.95 2.05L22 5l-2.05.95z"/></symbol>
+    <symbol id="ic-bolt" viewBox="0 0 24 24"><path d="m10.55 18.2l5.175-6.2h-4l.725-5.675L7.825 13H11.3zM8 22l1-7H4l9-13h2l-1 8h6L10 22z"/></symbol>
+    <symbol id="ic-speed" viewBox="0 0 24 24"><path d="M12 4q-3.75 0-6.375 2.625T3 13q0 1.4.413 2.7T4.6 18.1q.275.4.188.875t-.488.75q-.375.25-.825.15t-.725-.475q-.85-1.2-1.3-2.6T1 13q0-2.3.863-4.3t2.362-3.5t3.5-2.362T12 2t4.275.838t3.5 2.362t2.363 3.5T23 13q0 1.5-.45 2.9t-1.3 2.6q-.275.375-.725.475t-.825-.15q-.4-.275-.487-.75t.187-.875q.775-1.1 1.188-2.4T21 13q0-3.75-2.625-6.375T12 4m1.425 11.425q-.575.575-1.425.575t-1.425-.575T10 14q0-.825.588-1.412T12 12q.35 0 .675.113t.6.312l3.875-3.875q.3-.3.7-.3t.7.3t.3.713t-.3.712l-3.875 3.85q.15.275.238.575t.087.6q0 .85-.575 1.425"/></symbol>
+    <symbol id="ic-usb" viewBox="0 0 24 24"><path d="M12 22q-1.25 0-2.125-.875T9 19q0-.95.55-1.713T11 16.2V14l-4.2-3.15Q6 10.25 6 9.25V8H5V4h4v4H8v1.25L11 11.5V6H9l3-4l3 4h-2v5.5l3-2.25V8.7q-.45-.25-.725-.7T15 7q0-.825.588-1.412T17 5t1.413.588T19 7q0 .55-.275 1T18 8.7v.55q0 1-.8 1.6L13 14v2.2q.9.325 1.45 1.088T15 19q0 1.25-.875 2.125T12 22"/></symbol>
+    <symbol id="ic-wifi" viewBox="0 0 24 24"><path d="M12 21q-.825 0-1.412-.587T10 19t.588-1.412T12 17t1.413.588T14 19t-.587 1.413T12 21m-3.6-4.4q-.4-.4-.387-.975t.412-.95q.75-.65 1.688-1.012T12 13.3t1.888.363t1.687 1.012q.4.375.413.95t-.388.975t-.95.4t-.95-.35q-.375-.325-.812-.487T12 16t-.887.163t-.813.487q-.4.35-.95.35t-.95-.4m-3.55-3.55q-.4-.4-.387-.962t.412-.963Q6.25 9.85 8.1 9.075T12 8.3t3.9.775t3.225 2.05q.4.4.413.963t-.388.962t-.95.4t-.95-.375q-1.025-.925-2.362-1.45T12 11.1t-2.887.525T6.75 13.075q-.4.375-.95.375t-.95-.4M1.3 9.5q-.4-.4-.375-.962t.425-.963Q3.425 5.6 6.263 4.45T12 3.3t5.738 1.15t4.912 3.125q.4.4.425.963T22.7 9.5q-.4.4-.95.388t-.95-.388q-1.7-1.6-3.987-2.5T12 6.1t-4.812.9T3.2 9.5q-.4.375-.95.388T1.3 9.5"/></symbol>
+    <symbol id="ic-update" viewBox="0 0 24 24"><path d="M12 20q-3.35 0-5.675-2.325T4 12t2.325-5.675T12 4q1.725 0 3.3.712T18 6.75V5q0-.425.288-.712T19 4t.713.288T20 5v5q0 .425-.288.713T19 11h-5q-.425 0-.712-.288T13 10t.288-.712T14 9h3.2q-.8-1.4-2.187-2.2T12 6Q9.5 6 7.75 7.75T6 12t1.75 4.25T12 18q1.725 0 3.188-.875T17.35 14.8q.2-.375.563-.537t.737-.013q.425.15.6.563t-.05.812q-.975 1.975-2.85 3.175T12 20"/></symbol>
+    <symbol id="ic-sound" viewBox="0 0 24 24"><path d="M14 20.725v-2.05q2.25-.65 3.625-2.5t1.375-4.2t-1.375-4.2T14 5.275v-2.05q3.1.7 5.05 3.138T21 11.975t-1.95 5.613T14 20.725M3 15V9h4l5-5v16l-5-5zm11 1V7.95q1.175.55 1.838 1.65T16.5 12q0 1.275-.663 2.363T14 16"/></symbol>
+    <symbol id="ic-tune" viewBox="0 0 24 24"><path d="M11 21v-6h2v2h8v2h-8v2zm-8-2v-2h6v2zm4-4v-2H3v-2h4V9h2v6zm4-2v-2h10v2zm4-4V3h2v2h4v2h-4v2zM3 7V5h10v2z"/></symbol>
+    <symbol id="ic-transform" viewBox="0 0 24 24"><path d="M16 21v-3H8q-.825 0-1.412-.587T6 16V8H3V6h3V3h2v13h13v2h-3v3zm0-7V8h-6V6h6q.825 0 1.413.588T18 8v6z"/></symbol>
+    <symbol id="ic-memory" viewBox="0 0 24 24"><path d="M9 15V9h6v6zm2-2h2v-2h-2zm-2 8v-2H7q-.825 0-1.412-.587T5 17v-2H3v-2h2v-2H3V9h2V7q0-.825.588-1.412T7 5h2V3h2v2h2V3h2v2h2q.825 0 1.413.588T19 7v2h2v2h-2v2h2v2h-2v2q0 .825-.587 1.413T17 19h-2v2h-2v-2h-2v2zm8-4V7H7v10z"/></symbol>
+    <symbol id="ic-bug" viewBox="0 0 24 24"><path d="M12 20q-2.275 0-3.95-1.463T6.1 15H4v-2h2v-2H4V9h2.1q.25-1.15.863-2.113T8.5 5.2L7 3.7L8.4 2.3l1.95 1.95q.775-.25 1.65-.25t1.65.25L15.6 2.3L17 3.7l-1.5 1.5q.925.725 1.538 1.688T17.9 9H20v2h-2v2h2v2h-2.1q-.275 2.075-1.95 3.538T12 20m-2-5h4v-2h-4zm0-4h4V9h-4z"/></symbol>
+    <symbol id="ic-extension" viewBox="0 0 24 24"><path d="M8.5 22q-.825 0-1.412-.587T6.5 20v-2.1q-1.275-.2-2.137-1.125T3.5 14.5q0-1.35.863-2.275T6.5 11.1V8q0-.825.588-1.412T8.5 6h3.1q.2-1.275 1.125-2.137T15 3q1.35 0 2.275.863T18.4 6H20q.825 0 1.413.588T22 8v3.1q1.275.2 2.138 1.125T25 14.5" style="display:none"/><path d="M5 21q-.825 0-1.412-.587T3 19v-4.2q.95-.225 1.475-.962T5 12t-.525-1.837T3 9.2V5q0-.825.588-1.412T5 3h4.2q.225-.95.963-1.475T12 1t1.838.525T14.8 3H19q.825 0 1.413.588T21 5v4.2q.95.225 1.475.963T23 12t-.525 1.838T21 14.8V19q0 .825-.587 1.413T19 21h-4.2q-.225-.95-.962-1.475T12 19t-1.837.525T9.2 21z"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="m9.55 15.15l8.475-8.475q.3-.3.7-.3t.7.3t.3.713t-.3.712l-9.175 9.2q-.3.3-.7.3t-.7-.3L4.55 13q-.3-.3-.288-.712t.313-.713t.713-.3t.712.3z"/></symbol>
+    <symbol id="ic-copy" viewBox="0 0 24 24"><path d="M9 18q-.825 0-1.412-.587T7 16V4q0-.825.588-1.412T9 2h9q.825 0 1.413.588T20 4v12q0 .825-.587 1.413T18 18zm0-2h9V4H9zm-4 6q-.825 0-1.412-.587T3 20V6h2v14h11v2z"/></symbol>
+    <symbol id="ic-send" viewBox="0 0 24 24"><path d="M4.4 19.425q-.5.2-.95-.088T3 18.5V14l8-2l-8-2V5.5q0-.55.45-.837t.95-.088l15.4 6.5q.625.275.625.925t-.625.925z"/></symbol>
+    <symbol id="ic-lightbulb" viewBox="0 0 24 24"><path d="M12 22q-.825 0-1.412-.587T10 20h4q0 .825-.587 1.413T12 22m-3-3q-.425 0-.712-.288T8 18t.288-.712T9 17h6q.425 0 .713.288T16 18t-.288.713T15 19zm-.25-3q-1.725-1.025-2.737-2.75T5 9.5q0-2.925 2.038-4.962T12 2.5t4.963 2.038T19 9.5q0 2.025-1.012 3.75T15.25 16z"/></symbol>
+    <symbol id="ic-close" viewBox="0 0 24 24"><path d="m12 13.4l-4.9 4.9q-.275.275-.7.275t-.7-.275t-.275-.7t.275-.7l4.9-4.9l-4.9-4.9q-.275-.275-.275-.7t.275-.7t.7-.275t.7.275l4.9 4.9l4.9-4.9q.275-.275.7-.275t.7.275t.275.7t-.275.7L13.4 12l4.9 4.9q.275.275.275.7t-.275.7t-.7.275t-.7-.275z"/></symbol>
+    <symbol id="ic-dark" viewBox="0 0 24 24"><path d="M12 21q-3.75 0-6.375-2.625T3 12t2.625-6.375T12 3q.35 0 .688.025t.662.075q-1.025.725-1.638 1.888T11.1 7.5q0 2.25 1.575 3.825T16.5 12.9q1.375 0 2.525-.613T20.9 10.65q.05.325.075.662T21 12q0 3.75-2.625 6.375T12 21"/></symbol>
+    <symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 21.9q-.175 0-.325-.025t-.3-.075Q8 20.675 6 17.638T4 11.1V6.375q0-.625.363-1.125t.937-.725l6-2.25q.35-.125.7-.125t.7.125l6 2.25q.575.225.938.725T20 6.375V11.1q0 3.5-2 6.538T12.625 21.8q-.15.05-.3.075T12 21.9"/></symbol>
+    <symbol id="ic-terminal" viewBox="0 0 24 24"><path d="M4 20q-.825 0-1.412-.587T2 18V6q0-.825.588-1.412T4 4h16q.825 0 1.413.588T22 6v12q0 .825-.587 1.413T20 20zm0-2h16V8H4zm3.5-1l-1.4-1.4L8.675 13L6.1 10.4L7.5 9l4 4zm4.5 0v-2h6v2z"/></symbol>
+  </svg>
+  
+  <div class="bg-stage" aria-hidden="true">
+    <canvas id="m3Canvas"></canvas>
+    <div class="bg-dots"></div>
+    <svg class="bg-shape bg-shape-cookie" data-parallax="0.06"><use href="#shape-cookie"/></svg>
+    <svg class="bg-shape bg-shape-burst" data-parallax="-0.05"><use href="#shape-burst"/></svg>
+    <svg class="bg-shape bg-shape-flower" data-parallax="0.04"><use href="#shape-cookie"/></svg>
+  </div>
+  
+  <div class="nav-shell">
+    <nav class="navbar" aria-label="Основная навигация">
+      <a class="brand" href="#top">
+        <div class="brand-cookie">
+          <svg class="cookie-bg"><use href="#shape-cookie"/></svg>
+          <svg class="eye-fg"><use href="#zekam-eye"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Zekam</div>
+          </div>
+      </a>
+      <div class="nav-pills">
+        <a href="#features">Возможности</a>
+        <a href="#download">Скачать</a>
+        <a href="/changelog">Обновления</a>
+        <a href="#report">Поддержка</a>
+      </div>
+      <div class="nav-right">
+        <div class="lang-pill" role="group" aria-label="Language">
+          <button class="lang-btn active" data-lang="ru" type="button">RU</button>
+          <button class="lang-btn" data-lang="en" type="button">EN</button>
+        </div>
+        <div class="palette-picker" title="Material You Dynamic Color">
+          <button class="swatch active" data-set="matcha" type="button" aria-label="Matcha"></button>
+          <button class="swatch" data-set="lime" type="button" aria-label="Lime"></button>
+          <button class="swatch" data-set="mint" type="button" aria-label="Mint"></button>
+        </div>
+        <a class="m3-btn m3-btn-filled m3-btn-sm" href="#download">
+          <svg class="ic ic-sm"><use href="#ic-download"/></svg>
+          <span data-i18n="navDownload">Скачать</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+  <main id="top" class="container">
+    <header class="hero">
+      <div class="reveal">
+        <div class="expressive-pill">
+          <span class="expressive-pill-icon">
+            <svg class="ic ic-sm"><use href="#ic-bolt"/></svg>
+          </span>
+          <span>Бесплатно • 1080p 60 FPS • Автообновление</span>
+        </div>
+        <h1>
+          Смартфон как<br />
+          <span class="m3-highlight">вебка <span style="white-space:nowrap;">1080p 60 FPS</span></span>
+        </h1>
+        <p class="hero-desc">
+          Zekam превращает Android-телефон в сверхплавную камеру для <b>Discord, OBS, Telegram и Zoom</b> по USB и Wi-Fi.
+          С нейросетевой вырезкой фона, свободной трансформацией, реакциями на Soundboard и минимальной нагрузкой на ПК.
+        </p>
+        <div class="hero-actions">
+          <a class="m3-btn m3-btn-filled m3-btn-lg" href="https://zekam.relabsov.ru/Zekam.exe" download>
+            <svg class="ic"><use href="#ic-desktop"/></svg>
+            <span>Скачать для Windows</span>
+          </a>
+          <a class="m3-btn m3-btn-tonal m3-btn-lg" href="https://zekam.relabsov.ru/Zekam.apk" download>
+            <svg class="ic"><use href="#ic-phone"/></svg>
+            <span>Скачать Android APK</span>
+          </a>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-pill">
+            <svg class="ic ic-sm"><use href="#ic-speed"/></svg>
+            <span><b>0.1–3%</b> CPU в фоне</span>
+          </div>
+          <div class="stat-pill">
+            <svg class="ic ic-sm"><use href="#ic-videocam"/></svg>
+            <span><b>11 Мбит/с</b> H.264 High</span>
+          </div>
+          <div class="stat-pill">
+            <svg class="ic ic-sm"><use href="#ic-update"/></svg>
+            <span><b>1 клик</b> обновления</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="sim-card reveal">
+        <div class="sim-header">
+          <div class="sim-status">
+            <span class="live-dot"></span>
+            <span id="simFpsText">60 FPS • 1920×1080</span>
+          </div>
+          <div class="sim-vcam-badge">
+            <svg class="ic" style="width:14px;height:14px;"><use href="#ic-videocam"/></svg>
+            <span>Zekam Cam</span>
+          </div>
+        </div>
+        <div class="sim-viewport" id="simViewport">
+          <div class="sim-room-bg" id="simRoomBg"></div>
+          <div class="sim-subject" id="simSubject">
+            <div class="cookie-emblem">
+              <svg class="cookie-outer"><use href="#shape-cookie"/></svg>
+              <svg class="eye-center"><use href="#zekam-eye"/></svg>
+            </div>
+            <div class="sim-label" id="simLensLabel">Основной модуль • 1.0× • High Profile</div>
+          </div>
+          <div class="sim-fx-burst" id="simFxBurst">
+            <svg class="ic"><use href="#ic-sound"/></svg>
+            <span>Soundboard FX • 60 FPS</span>
+          </div>
+        </div>
+        <div class="sim-dock">
+          <div class="lens-switcher" role="group" aria-label="Переключение объективов">
+            <button class="lens-btn" type="button" data-zoom="0.78" data-bgzoom="0.92" data-label="Широкоугольный • 0.6× • Макс. охват">0.6×</button>
+            <button class="lens-btn active" type="button" data-zoom="1" data-bgzoom="1" data-label="Основной модуль • 1.0× • High Profile">1×</button>
+            <button class="lens-btn" type="button" data-zoom="1.22" data-bgzoom="1.15" data-label="Портретный зум • 2.0× • 60 FPS">2×</button>
+            <button class="lens-btn" type="button" data-zoom="1.4" data-bgzoom="1.28" data-label="Телеобъектив • 3.0× • 60 FPS">3×</button>
+          </div>
+          <div class="sim-toggles">
+            <button class="mini-toggle" id="simBlurToggle" type="button">
+              <svg class="ic ic-sm"><use href="#ic-blur"/></svg>
+              <span>AI Фон</span>
+            </button>
+            <button class="mini-toggle" id="simFxBtn" type="button">
+              <svg class="ic ic-sm"><use href="#ic-sound"/></svg>
+              <span>Тест FX</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+    
+    <section id="features">
+      <div class="section-head reveal">
+        <span class="eyebrow">
+          <svg class="ic ic-sm"><use href="#ic-sparkle"/></svg>
+          <span>Возможности</span>
+        </span>
+        <h2>Сделано для стримов, звонков и игр</h2>
+        <p>Никаких подписок, водяных знаков и урезанных 480p. Переключай вкладки ниже, чтобы изучить архитектуру Zekam.</p>
+      </div>
+      <div class="m3-segmented reveal" role="tablist">
+        <button class="seg-tab active" data-tab="cam" type="button" role="tab">
+          <svg class="ic ic-sm"><use href="#ic-videocam"/></svg>
+          <span>Камера 1080p60</span>
+        </button>
+        <button class="seg-tab" data-tab="studio" type="button" role="tab">
+          <svg class="ic ic-sm"><use href="#ic-blur"/></svg>
+          <span>AI Студия и фон</span>
+        </button>
+        <button class="seg-tab" data-tab="discord" type="button" role="tab">
+          <svg class="ic ic-sm"><use href="#ic-sound"/></svg>
+          <span>Discord &amp; Soundboard</span>
+        </button>
+        <button class="seg-tab" data-tab="perf" type="button" role="tab">
+          <svg class="ic ic-sm"><use href="#ic-speed"/></svg>
+          <span>Оптимизация ПК</span>
+        </button>
+      </div>
+      
+      <div class="showcase-card active" id="tab-cam">
+        <div class="showcase-copy">
+          <h3>Честные 1080p 60 FPS по USB и Wi-Fi</h3>
+          <p>Прямой поток H.264 High Profile (11 Мбит/с) без перекодирования и буферных задержек. Продолжает стримить даже при выключенном экране смартфона.</p>
+          <ul class="m3-list">
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Все модули камеры:</b> ширик 0.6×, основа 1×, 2×, 3× телевик и фронталка с переключением с ПК.</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Плавный зум, вспышка и экспозиция:</b> управляй смартфоном прямо мышкой, не трогая штатив.</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Автопоиск по Wi-Fi:</b> телефон сам появляется в списке в локальной сети, плюс режим OLED-блэкаута.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="sub-bento">
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-usb"/></svg></div>
+            <h4>USB ~35 мс</h4>
+            <p>Минимальная задержка по кабелю без потерь качества.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-wifi"/></svg></div>
+            <h4>Wi-Fi Low-Latency</h4>
+            <p>Отдельная 40-кадровая очередь и Wi-Fi Low-Latency Lock.</p>
+          </div>
+          <div class="tile wide">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-update"/></svg></div>
+            <h4>Автообновление в 1 клик на ПК и Android</h4>
+            <p>При выходе новой версии внутри Zekam сразу появляется окно обновления — одна кнопка, и всё обновляется автоматически.</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="showcase-card" id="tab-studio">
+        <div class="showcase-copy">
+          <h3>AI-студия: размытие, фон и Free Transform</h3>
+          <p>Встроенная нейросеть <b>Robust Video Matting 16:9</b> чисто отделяет тебя от комнаты без хромакея, мерцания и рваных краёв.</p>
+          <ul class="m3-list">
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>DSLR-размытие фона</b> с точной силой боке и стабильными 60 FPS на выходе.</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Фон позади и стикеры поверх:</b> свободная трансформация мышкой прямо по живому превью.</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Пресеты и цветокор:</b> зеркало, поворот, Ч/Б кинофильтр и мгновенный стоп-кадр по клавише F.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="sub-bento">
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-blur"/></svg></div>
+            <h4>RVM 16:9 Matting</h4>
+            <p>Рекуррентная нейросеть держит ровный контур волос и движений рук.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-transform"/></svg></div>
+            <h4>Free Transform</h4>
+            <p>Тяни, масштабируй и двигай любые картинки как в графическом редакторе.</p>
+          </div>
+          <div class="tile wide">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-dark"/></svg></div>
+            <h4>Фирменная живая заставка без камеры</h4>
+            <p>Когда смартфон отключён, в Discord и OBS вместо чёрного квадрата играет анимированная Material You заставка Zekam.</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="showcase-card" id="tab-discord">
+        <div class="showcase-copy">
+          <h3>Единый плагин ZekamDiscord для BetterDiscord</h3>
+          <p>Добавляется одной кнопкой в настройках Zekam — объединяет разблокировку 1080p 60 FPS, реакции на Soundboard и пульт в панели звонка.</p>
+          <ul class="m3-list">
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Камера 1080p 60 FPS в Discord:</b> снимает стандартные ограничения захвата и битрейта.</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>14 анимаций на звуки Soundboard:</b> картинка резко вылетает поверх или в фоне и плавно исчезает.</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Кнопки прямо в баре звонка Discord:</b> стоп-кадр, размытие, зум, фонарик и запуск мемов в 1 клик.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="sub-bento">
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-sound"/></svg></div>
+            <h4>14 мем-анимаций</h4>
+            <p>Проезд, глитч, тряска, прыжок, пульс, зум, улетание вверх и вспышка.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-tune"/></svg></div>
+            <h4>Пульт в звонке</h4>
+            <p>Зелёная пилюля Zekam рядом с кнопками микрофона и камеры Discord.</p>
+          </div>
+          <div class="tile wide">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-shield"/></svg></div>
+            <h4>Защита от спама без просадок FPS</h4>
+            <p>Даже при жёстком спаме аудиоэмодзи в войсе веб-камера остаётся плавной на 60 FPS.</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="showcase-card" id="tab-perf">
+        <div class="showcase-copy">
+          <h3>Ультра-лёгкий Rust-движок для игр и стримов</h3>
+          <p>Zekam написан на Rust + Tauri с аппаратным декодированием D3D11VA и нулевыми аллокациями на кадр — не мешает играм даже на слабом ПК.</p>
+          <ul class="m3-list">
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Адаптивное превью:</b> 24 FPS в фокусе, 2 FPS за окном игры и 0 FPS в трее — при 60 FPS в виртуальной камере.</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Пул памяти без утечек:</b> переиспользование 6 МБ видеобуферов и автоочистка ОЗУ в трее (~6 МБ Working Set).</span>
+            </li>
+            <li>
+              <span class="list-icon"><svg class="ic ic-sm"><use href="#ic-check"/></svg></span>
+              <span><b>Ленивый AI без spin-wait:</b> нейросеть загружается только при включении фона и не греет процессор в простое.</span>
+            </li>
+          </ul>
+        </div>
+        <div class="sub-bento">
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-memory"/></svg></div>
+            <h4>0.08% CPU в простое</h4>
+            <p>Никаких пустых циклов ожидания — потоки спят на Condvar.</p>
+          </div>
+          <div class="tile">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-bolt"/></svg></div>
+            <h4>Минус 128 МБ ОЗУ</h4>
+            <p>Чистый Working Set и отсутствие лишних копий 1080p-кадров.</p>
+          </div>
+          <div class="tile wide">
+            <div class="tile-badge"><svg class="ic"><use href="#ic-extension"/></svg></div>
+            <h4>Всё уже в комплекте</h4>
+            <p>ADB, драйвер виртуальной камеры, ONNX Runtime, RVM-модель и плагин Discord работают из коробки.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+    
+    <section id="highlights">
+      <div class="bento-3">
+        <article class="m3-card reveal">
+          <div class="icon-cookie">
+            <svg class="shape-bg"><use href="#shape-cookie"/></svg>
+            <svg class="ic ic-md"><use href="#ic-phone"/></svg>
+          </div>
+          <h3>Универсальный Android 8–16</h3>
+          <p>Проверено на OnePlus, Xiaomi / Redmi / Poco (включая Dimensity MT6897), Samsung и Pixel. Умный подбор High-Speed 60 FPS профилей.</p>
+        </article>
+        <article class="m3-card reveal">
+          <div class="icon-cookie">
+            <svg class="shape-bg"><use href="#shape-burst"/></svg>
+            <svg class="ic ic-md"><use href="#ic-videocam"/></svg>
+          </div>
+          <h3>Виртуальная камера Windows</h3>
+          <p>DirectShow-драйвер сразу виден в Discord, OBS, Telegram, Zoom и браузерах. Название устройства можно поменять в настройках.</p>
+        </article>
+        <article class="m3-card reveal">
+          <div class="icon-cookie">
+            <svg class="shape-bg"><use href="#shape-cookie"/></svg>
+            <svg class="ic ic-md"><use href="#ic-sparkle"/></svg>
+          </div>
+          <h3>Живой Pixel Material You</h3>
+          <p>Горизонтальный и вертикальный режимы на смартфоне, чистый интерфейс без мусора и пошаговые подсказки подключения прямо в окне.</p>
+        </article>
+      </div>
+    </section>
+    
+    <section id="download">
+      <div class="section-head reveal">
+        <span class="eyebrow">
+          <svg class="ic ic-sm"><use href="#ic-download"/></svg>
+          <span>Загрузка</span>
+        </span>
+        <h2>Установи Zekam на ПК и смартфон</h2>
+        <p>Все файлы раздаются напрямую с <b>zekam.relabsov.ru</b>. После установки свежие обновления прилетают сами прямо внутрь приложения.</p>
+      </div>
+      <div class="bento-3">
+        <div class="m3-card accent-card dl-card reveal">
+          <div>
+            <div class="dl-top">
+              <div class="icon-cookie" style="margin-bottom:14px;">
+                <svg class="shape-bg"><use href="#shape-cookie"/></svg>
+                <svg class="ic ic-md"><use href="#ic-desktop"/></svg>
+              </div>
+              <span class="dl-chip">Windows 10 / 11</span>
+            </div>
+            <h3>Zekam для ПК</h3>
+            <p>Оптимизированный Rust-клиент с AI-студией, автообновлением, виртуальной камерой и установкой плагина Discord в 1 клик.</p>
+            <div class="dl-meta">EXE • x64 • ~15 МБ</div>
+          </div>
+          <a class="m3-btn m3-btn-filled" href="https://zekam.relabsov.ru/Zekam.exe" download>
+            <svg class="ic ic-sm"><use href="#ic-download"/></svg>
+            <span>Скачать Zekam.exe</span>
+          </a>
+        </div>
+        <div class="m3-card dl-card reveal">
+          <div>
+            <div class="dl-top">
+              <div class="icon-cookie" style="margin-bottom:14px;">
+                <svg class="shape-bg"><use href="#shape-burst"/></svg>
+                <svg class="ic ic-md"><use href="#ic-phone"/></svg>
+              </div>
+              <span class="dl-chip">Android 8.0+</span>
+            </div>
+            <h3>Zekam для Android</h3>
+            <p>Подписанный APK с 1080p 60 FPS High Profile, переключением линз, Wi-Fi Low-Latency Lock, фоновой работой и автообновлением.</p>
+            <div class="dl-meta">APK • Signed • ~2.6 МБ</div>
+          </div>
+          <a class="m3-btn m3-btn-tonal" href="https://zekam.relabsov.ru/Zekam.apk" download>
+            <svg class="ic ic-sm"><use href="#ic-download"/></svg>
+            <span>Скачать Zekam APK</span>
+          </a>
+        </div>
+        <div class="m3-card dl-card reveal">
+          <div>
+            <div class="dl-top">
+              <div class="icon-cookie" style="margin-bottom:14px;">
+                <svg class="shape-bg"><use href="#shape-cookie"/></svg>
+                <svg class="ic ic-md"><use href="#ic-extension"/></svg>
+              </div>
+              <span class="dl-chip">BetterDiscord</span>
+            </div>
+            <h3>Плагин ZekamDiscord</h3>
+            <p>Единый плагин: 1080p 60 FPS камера в звонках, 14 анимаций на Soundboard и панель управления Zekam прямо в баре Discord.</p>
+            <div class="dl-meta">Также ставится в 1 клик из настроек Zekam</div>
+          </div>
+          <a class="m3-btn m3-btn-outlined" href="https://zekam.relabsov.ru/ZekamDiscord.plugin.js" download>
+            <svg class="ic ic-sm"><use href="#ic-download"/></svg>
+            <span>Скачать плагин .js</span>
+          </a>
+        </div>
+      </div>
+      <div class="debug-strip reveal">
+        <div class="debug-left">
+          <div class="debug-icon">
+            <svg class="ic"><use href="#ic-terminal"/></svg>
+          </div>
+          <p><b>Нужна диагностика камеры на редком смартфоне?</b> Скачай <b>Zekam Debug APK</b> — он ставится параллельно основному приложению и собирает точный лог кодека, линз и FPS.</p>
+        </div>
+        <a class="m3-btn m3-btn-outlined m3-btn-sm" href="https://zekam.relabsov.ru/Zekam-Debug.apk" download>
+          <svg class="ic ic-sm"><use href="#ic-download"/></svg>
+          <span>Скачать Debug APK</span>
+        </a>
+      </div>
+    </section>
+    
+    <section id="setup">
+      <div class="section-head reveal">
+        <span class="eyebrow">
+          <svg class="ic ic-sm"><use href="#ic-bolt"/></svg>
+          <span>Быстрый старт</span>
+        </span>
+        <h2>Запуск за 3 шага</h2>
+      </div>
+      <div class="bento-3">
+        <div class="m3-card reveal">
+          <div class="step-badge">1</div>
+          <h3>Запусти на смартфоне</h3>
+          <p>Установи Zekam APK, выдай доступ к камере и нажми <b>«Запустить»</b>. Для USB включи «Отладку по USB» в меню разработчика.</p>
+        </div>
+        <div class="m3-card reveal">
+          <div class="step-badge">2</div>
+          <h3>Подключи к ПК</h3>
+          <p>В Zekam на ПК выбери <b>USB</b> (нажми обновить и выбери смартфон) или <b>Wi-Fi</b> (найдётся сам в локальной сети) и нажми <b>«Подключить»</b>.</p>
+        </div>
+        <div class="m3-card reveal">
+          <div class="step-badge">3</div>
+          <h3>Выбери Zekam в Discord / OBS</h3>
+          <p>Нажми <b>«Включить вебку»</b> внизу и выбери камеру <b>Zekam</b> в Discord, OBS или Telegram. При желании добавь плагин BetterDiscord в настройках.</p>
+        </div>
+      </div>
+    </section>
+    
+    <section id="report">
+      <div class="report-card reveal">
+        <div>
+          <span class="eyebrow">
+            <svg class="ic ic-sm"><use href="#ic-send"/></svg>
+            <span>Обратная связь • Telegram</span>
+          </span>
+          <h2>Нашёл баг или есть крутая идея?</h2>
+          <p>Сообщение уходит напрямую разработчику в Telegram-бота — без почты и лишних регистраций. Фиксы прилетают автоматически через автообновление.</p>
+        </div>
+        <button class="m3-btn m3-btn-filled m3-btn-lg" id="openReportBtn" type="button">
+          <svg class="ic"><use href="#ic-send"/></svg>
+          <span>Написать разработчику</span>
+        </button>
+      </div>
+    </section>
+    <footer>
+      <div class="footer-inner">
+        <div>© 2026 <b>Zekam</b> by <a href="https://relabsov.ru" style="color:var(--md-primary);text-decoration:none;font-weight:700;">Relabsov</a>. Бесплатно и без рекламы.</div>
+        <div class="footer-nav">
+          <a href="#download">
+            <svg class="ic ic-sm"><use href="#ic-download"/></svg>
+            <span>Скачать</span>
+          </a>
+          <a href="/changelog">
+            <svg class="ic ic-sm"><use href="#ic-update"/></svg>
+            <span>Статус обновлений</span>
+          </a>
+          <button type="button" id="footerReportBtn">
+            <svg class="ic ic-sm"><use href="#ic-send"/></svg>
+            <span>Жалоба / Предложение</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+  </main>
+  
+  <div class="modal-backdrop" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title-wrap">
+          <div class="tile-badge" style="margin:0;width:40px;height:40px;border-radius:14px;">
+            <svg class="ic"><use href="#ic-send"/></svg>
+          </div>
+          <div>
+            <h3 id="reportTitle">Отправить в Telegram</h3>
+            <div style="font-size:12px;color:var(--md-on-surface-var);">Доставляется напрямую в бот Relabsov</div>
+          </div>
+        </div>
+        <button class="close-btn" id="closeReportBtn" type="button" aria-label="Закрыть">
+          <svg class="ic"><use href="#ic-close"/></svg>
+        </button>
+      </div>
+      
+      <div class="m3-segmented" style="display:flex;width:100%;margin-bottom:16px;" role="group" aria-label="Тип обращения">
+        <button class="seg-tab active" type="button" id="kindBugBtn" style="flex:1;justify-content:center;">
+          <svg class="ic ic-sm"><use href="#ic-bug"/></svg>
+          <span>Сообщить о баге</span>
+        </button>
+        <button class="seg-tab" type="button" id="kindIdeaBtn" style="flex:1;justify-content:center;">
+          <svg class="ic ic-sm"><use href="#ic-lightbulb"/></svg>
+          <span>Предложить идею</span>
+        </button>
+      </div>
+      <form id="reportForm" class="form-grid">
+        <input id="repTrap" type="text" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px;opacity:0;" />
+        <div class="form-row">
+          <div class="field">
+            <label for="repNick">Твой Telegram / Discord</label>
+            <input id="repNick" type="text" placeholder="@username" required />
+          </div>
+          <div class="field">
+            <label for="repPhone">Модель смартфона</label>
+            <input id="repPhone" type="text" placeholder="Например: Xiaomi 14T" />
+          </div>
+        </div>
+        <div class="form-row" id="bugMetaRow">
+          <div class="field">
+            <label for="repCategory">Категория</label>
+            <select id="repCategory">
+              <option value="Подключение USB / Wi-Fi">Подключение USB / Wi-Fi</option>
+              <option value="Фризы / низкий FPS">Фризы / низкий FPS</option>
+              <option value="Камера / линзы / качество">Камера / линзы / качество</option>
+              <option value="AI-фон / студия / эффекты">AI-фон / студия / эффекты</option>
+              <option value="Discord / BetterDiscord / Soundboard">Discord / BetterDiscord / Soundboard</option>
+              <option value="Предложение новой фичи">Предложение новой фичи</option>
+              <option value="Другое">Другое</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="repConn">Способ подключения</label>
+            <select id="repConn">
+              <option value="USB">USB-кабель</option>
+              <option value="Wi-Fi">Wi-Fi</option>
+              <option value="Оба">И USB, и Wi-Fi</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="repDesc" id="repDescLabel">Что случилось?</label>
+          <textarea id="repDesc" placeholder="Опиши проблему: на каком шаге появляется, что происходит на экране..." required></textarea>
+        </div>
+        <div class="field" id="bugLogField">
+          <label for="repLog">Диагностический лог (необязательно)</label>
+          <textarea id="repLog" style="min-height:66px;font-family:monospace;font-size:12px;" placeholder="Вставь сюда лог из Zekam (Настройки -> Скопировать диагностику ПК или Zekam Debug)"></textarea>
+        </div>
+        <div id="turnstileBox" style="display:flex;justify-content:center;min-height:65px;align-items:center;"></div>
+        <div class="modal-actions">
+          <button class="m3-btn m3-btn-filled" id="submitReportBtn" type="submit">
+            <svg class="ic ic-sm"><use href="#ic-send"/></svg>
+            <span id="submitReportText">Отправить в Telegram</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="snackbar" id="snackbar" role="status" aria-live="polite">
+    <svg class="ic ic-sm"><use href="#ic-check"/></svg>
+    <span id="snackText"></span>
+  </div>
+  <script>
+(function initAmbientCanvas() {
+      const canvas = document.getElementById('m3Canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let w = 0, h = 0, dpr = 1;
+      let mouseX = 0.5, mouseY = 0.35;
+      let targetX = 0.5, targetY = 0.35;
+      const PALETTES = {
+        matcha: [
+          [122, 212, 89],
+          [183, 243, 151],
+          [130, 224, 198],
+          [66, 148, 52]
+        ],
+        lime: [
+          [194, 240, 68],
+          [212, 249, 112],
+          [148, 226, 98],
+          [116, 158, 24]
+        ],
+        mint: [
+          [78, 222, 166],
+          [142, 242, 199],
+          [183, 243, 151],
+          [32, 138, 102]
+        ]
+      };
+      const orbs = [
+        { bx: 0.16, by: 0.16, r: 0.42, spx: 0.00052, spy: 0.00044, ph: 0.0, ci: 0, alpha: 0.34 },
+        { bx: 0.84, by: 0.22, r: 0.38, spx: -0.00046, spy: 0.00050, ph: 1.9, ci: 1, alpha: 0.28 },
+        { bx: 0.54, by: 0.72, r: 0.44, spx: 0.00040, spy: -0.00042, ph: 3.4, ci: 2, alpha: 0.22 },
+        { bx: 0.14, by: 0.84, r: 0.36, spx: -0.00048, spy: -0.00038, ph: 5.1, ci: 3, alpha: 0.28 }
+      ];
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = window.innerWidth;
+        h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr * 0.5);
+        canvas.height = Math.floor(h * dpr * 0.5);
+      }
+      resize();
+      window.addEventListener('resize', resize, { passive: true });
+      window.addEventListener('pointermove', (e) => {
+        targetX = e.clientX / Math.max(1, w);
+        targetY = e.clientY / Math.max(1, h);
+      }, { passive: true });
+      function draw(now) {
+        const cw = canvas.width;
+        const ch = canvas.height;
+        const palKey = document.documentElement.getAttribute('data-palette') || 'matcha';
+        const cols = PALETTES[palKey] || PALETTES.matcha;
+        mouseX += (targetX - mouseX) * 0.035;
+        mouseY += (targetY - mouseY) * 0.035;
+        ctx.clearRect(0, 0, cw, ch);
+        const minDim = Math.min(cw, ch);
+        for (let i = 0; i < orbs.length; i++) {
+          const o = orbs[i];
+          const t = reduceMotion ? 0 : now;
+          const ox = (o.bx + Math.sin(t * o.spx + o.ph) * 0.13 + (mouseX - 0.5) * (0.07 * (i % 2 ? 1 : -1))) * cw;
+          const oy = (o.by + Math.cos(t * o.spy + o.ph * 1.3) * 0.11 + (mouseY - 0.5) * 0.06) * ch;
+          const rad = o.r * Math.max(cw, ch) * (0.94 + 0.08 * Math.sin(t * 0.0004 + o.ph));
+          const [r, g, b] = cols[o.ci];
+          const grad = ctx.createRadialGradient(ox, oy, 0, ox, oy, rad);
+          grad.addColorStop(0, `rgba(${r},${g},${b},${o.alpha})`);
+          grad.addColorStop(0.55, `rgba(${r},${g},${b},${o.alpha * 0.38})`);
+          grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(ox, oy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        if (!reduceMotion) {
+          const [wr, wg, wb] = cols[1];
+          ctx.save();
+          ctx.strokeStyle = `rgba(${wr},${wg},${wb},0.16)`;
+          ctx.lineWidth = Math.max(1.5, minDim * 0.003);
+          for (let line = 0; line < 3; line++) {
+            ctx.beginPath();
+            const baseY = ch * (0.24 + line * 0.26);
+            for (let x = 0; x <= cw; x += Math.max(16, cw / 32)) {
+              const y = baseY + Math.sin(x * 0.0065 + now * 0.0012 + line * 2.1) * (ch * 0.065)
+                              + Math.cos(x * 0.0035 - now * 0.0008) * (ch * 0.035);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+        if (!reduceMotion) requestAnimationFrame(draw);
+      }
+      requestAnimationFrame(draw);
+    })();
+    document.querySelectorAll('.swatch').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.documentElement.setAttribute('data-palette', btn.dataset.set);
+      });
+    });
+    document.querySelectorAll('.m3-btn').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height) * 0.6;
+        const wave = document.createElement('span');
+        wave.className = 'ripple-wave';
+        wave.style.width = wave.style.height = size + 'px';
+        wave.style.left = (e.clientX - rect.left - size / 2) + 'px';
+        wave.style.top = (e.clientY - rect.top - size / 2) + 'px';
+        btn.appendChild(wave);
+        setTimeout(() => wave.remove(), 600);
+      });
+    });
+    document.querySelectorAll('.m3-card').forEach((card) => {
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+    const simViewport = document.getElementById('simViewport');
+    const simSubject = document.getElementById('simSubject');
+    const simRoomBg = document.getElementById('simRoomBg');
+    const simLensLabel = document.getElementById('simLensLabel');
+    const simBlurToggle = document.getElementById('simBlurToggle');
+    const simFxBtn = document.getElementById('simFxBtn');
+    const simFxBurst = document.getElementById('simFxBurst');
+    document.querySelectorAll('.lens-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.lens-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const z = parseFloat(btn.dataset.zoom || '1');
+        const bz = parseFloat(btn.dataset.bgzoom || '1');
+        simSubject.style.transform = `scale(${z})`;
+        simRoomBg.style.transform = `scale(${bz})`;
+        simLensLabel.textContent = btn.dataset.label;
+      });
+    });
+    simBlurToggle.addEventListener('click', () => {
+      const on = simViewport.classList.toggle('blur-on');
+      simBlurToggle.classList.toggle('active', on);
+    });
+    simFxBtn.addEventListener('click', () => {
+      simFxBurst.classList.remove('play');
+      void simFxBurst.offsetWidth;
+      simFxBurst.classList.add('play');
+    });
+    const reveals = document.querySelectorAll('.reveal');
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('visible');
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      reveals.forEach((el) => io.observe(el));
+    } else {
+      reveals.forEach((el) => el.classList.add('visible'));
+    }
+    const parallaxShapes = document.querySelectorAll('[data-parallax]');
+    window.addEventListener('scroll', () => {
+      const sy = window.scrollY;
+      parallaxShapes.forEach((el) => {
+        const k = parseFloat(el.dataset.parallax || '0');
+        el.style.marginTop = (sy * k) + 'px';
+      });
+    }, { passive: true });
+    document.querySelectorAll('.seg-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.seg-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.showcase-card').forEach((p) => p.classList.remove('active'));
+        btn.classList.add('active');
+        const target = document.getElementById('tab-' + btn.dataset.tab);
+        if (target) target.classList.add('active');
+      });
+    });
+    const snack = document.getElementById('snackbar');
+    const snackText = document.getElementById('snackText');
+    let snackTimer;
+    function showSnack(msg) {
+      snackText.textContent = msg;
+      snack.classList.add('show');
+      clearTimeout(snackTimer);
+      snackTimer = setTimeout(() => snack.classList.remove('show'), 3200);
+    }
+    const modal = document.getElementById('reportModal');
+    const TURNSTILE_SITEKEY = '0x4AAAAAAHEXPw53osQPwOza';
+    let turnstileWidgetId = null;
+    let turnstileToken = '';
+    function ensureTurnstileRendered() {
+      if (turnstileWidgetId !== null) return;
+      if (window.turnstile && typeof window.turnstile.render === 'function') {
+        turnstileWidgetId = window.turnstile.render('#turnstileBox', {
+          sitekey: TURNSTILE_SITEKEY,
+          action: 'report',
+          theme: 'dark',
+          callback: (token) => { turnstileToken = token; },
+          'expired-callback': () => { turnstileToken = ''; },
+          'error-callback': () => { turnstileToken = ''; }
+        });
+      } else {
+        setTimeout(() => {
+          if (modal.classList.contains('open')) ensureTurnstileRendered();
+        }, 300);
+      }
+    }
+    const openModal = () => {
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+      ensureTurnstileRendered();
+    };
+    const closeModal = () => { modal.classList.remove('open'); document.body.style.overflow = ''; };
+    document.getElementById('openReportBtn').addEventListener('click', openModal);
+    document.getElementById('footerReportBtn').addEventListener('click', openModal);
+    document.getElementById('closeReportBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+    let reportKind = 'bug';
+    let currentSiteLang = 'ru';
+    const kindBugBtn = document.getElementById('kindBugBtn');
+    const kindIdeaBtn = document.getElementById('kindIdeaBtn');
+    const repDescLabel = document.getElementById('repDescLabel');
+    const repDescInput = document.getElementById('repDesc');
+    const bugLogField = document.getElementById('bugLogField');
+    const repCategory = document.getElementById('repCategory');
+    const submitBtn = document.getElementById('submitReportBtn');
+    const submitText = document.getElementById('submitReportText');
+    function setReportKind(kind) {
+      reportKind = kind;
+      const isEn = currentSiteLang === 'en';
+      kindBugBtn.classList.toggle('active', kind === 'bug');
+      kindIdeaBtn.classList.toggle('active', kind === 'idea');
+      if (kind === 'idea') {
+        repDescLabel.textContent = isEn ? 'Your idea or feature request' : 'Твоя идея или предложение';
+        repDescInput.placeholder = isEn
+          ? 'Describe the feature or improvement you would like to see in Zekam...'
+          : 'Опиши, какую функцию или улучшение хотелось бы увидеть в Zekam...';
+        bugLogField.style.display = 'none';
+        repCategory.value = 'Предложение новой фичи';
+      } else {
+        repDescLabel.textContent = isEn ? 'What happened?' : 'Что случилось?';
+        repDescInput.placeholder = isEn
+          ? 'Describe the issue: when does it happen and what do you see on screen...'
+          : 'Опиши проблему: на каком шаге появляется, что происходит на экране...';
+        bugLogField.style.display = '';
+        if (repCategory.value === 'Предложение новой фичи') {
+          repCategory.value = 'Подключение USB / Wi-Fi';
+        }
+      }
+    }
+    kindBugBtn.addEventListener('click', () => setReportKind('bug'));
+    kindIdeaBtn.addEventListener('click', () => setReportKind('idea'));
+    document.getElementById('reportForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const isEn = currentSiteLang === 'en';
+      if (submitBtn.disabled) return;
+      if (!turnstileToken) {
+        showSnack(isEn ? 'Please wait — Cloudflare security check is running' : 'Подожди секунду — идёт проверка безопасности Cloudflare');
+        return;
+      }
+      submitBtn.disabled = true;
+      submitText.textContent = isEn ? 'Sending...' : 'Отправляем...';
+      const payload = {
+        kind: reportKind,
+        nick: document.getElementById('repNick').value.trim(),
+        phone: document.getElementById('repPhone').value.trim(),
+        category: repCategory.value,
+        connection: document.getElementById('repConn').value,
+        description: repDescInput.value.trim(),
+        log: reportKind === 'bug' ? document.getElementById('repLog').value.trim() : '',
+        website: document.getElementById('repTrap').value,
+        cfTurnstileResponse: turnstileToken
+      };
+      try {
+        const resp = await fetch('/api/report', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (resp.ok && data.ok) {
+          document.getElementById('reportForm').reset();
+          setReportKind('bug');
+          closeModal();
+          showSnack(isEn ? 'Delivered to the developer on Telegram!' : 'Доставлено разработчику в Telegram!');
+        } else {
+          showSnack(data.error || (isEn ? 'Could not send — please try again later' : 'Не удалось отправить — попробуй позже'));
+        }
+      } catch {
+        showSnack(isEn ? 'Connection error — check your internet' : 'Нет связи с сервером — проверь интернет');
+      } finally {
+        submitBtn.disabled = false;
+        submitText.textContent = isEn ? 'Send to Telegram' : 'Отправить в Telegram';
+        turnstileToken = '';
+        if (window.turnstile && turnstileWidgetId !== null) {
+          window.turnstile.reset(turnstileWidgetId);
+        }
+      }
+    });
+    (function initSiteI18n() {
+      const EN_EXACT = {
+        "Возможности": "Features",
+        "Скачать": "Download",
+        "Обновления": "Updates",
+        "Поддержка": "Support",
+        "Бесплатно • 1080p 60 FPS • Автообновление": "Free • 1080p 60 FPS • Auto-Updates",
+        "Скачать для Windows": "Download for Windows",
+        "Скачать Android APK": "Download Android APK",
+        "AI Фон": "AI Blur",
+        "Тест FX": "Test FX",
+        "Основной модуль • 1.0× • High Profile": "Main sensor • 1.0× • High Profile",
+        "Сделано для стримов, звонков и игр": "Built for streams, calls & gaming",
+        "Никаких подписок, водяных знаков и урезанных 480p. Переключай вкладки ниже, чтобы изучить архитектуру Zekam.": "No subscriptions, no watermarks, no 480p caps. Switch tabs below to explore Zekam's architecture.",
+        "Камера 1080p60": "1080p60 Camera",
+        "AI Студия и фон": "AI Studio & BG",
+        "Оптимизация ПК": "PC Optimization",
+        "Честные 1080p 60 FPS по USB и Wi-Fi": "True 1080p 60 FPS over USB & Wi-Fi",
+        "Прямой поток H.264 High Profile (11 Мбит/с) без перекодирования и буферных задержек. Продолжает стримить даже при выключенном экране смартфона.": "Direct 11 Mbps H.264 High Profile stream with zero re-encoding lag. Keeps streaming even when your phone screen is turned off.",
+        "USB ~35 мс": "USB ~35 ms",
+        "Минимальная задержка по кабелю без потерь качества.": "Ultra-low latency over USB cable with zero quality loss.",
+        "Отдельная 40-кадровая очередь и Wi-Fi Low-Latency Lock.": "Dedicated 40-frame Wi-Fi queue with Android Low-Latency Lock.",
+        "Автообновление в 1 клик на ПК и Android": "1-click auto-updates on PC & Android",
+        "При выходе новой версии внутри Zekam сразу появляется окно обновления — одна кнопка, и всё обновляется автоматически.": "Whenever a new release drops, Zekam pops up an update dialog inside the app — one click updates everything automatically.",
+        "AI-студия: размытие, фон и Free Transform": "AI Studio: Blur, Custom BG & Free Transform",
+        "Рекуррентная нейросеть держит ровный контур волос и движений рук.": "Recurrent neural matting keeps clean edges around hair and hand movement.",
+        "Тяни, масштабируй и двигай любые картинки как в графическом редакторе.": "Drag, stretch, and position any image right over the live preview.",
+        "Фирменная живая заставка без камеры": "Animated Material You standby screen",
+        "Когда смартфон отключён, в Discord и OBS вместо чёрного квадрата играет анимированная Material You заставка Zekam.": "When your phone is disconnected, Discord and OBS display a sleek animated Zekam standby screen instead of a black box.",
+        "Единый плагин ZekamDiscord для BetterDiscord": "All-in-one ZekamDiscord BetterDiscord Plugin",
+        "Добавляется одной кнопкой в настройках Zekam — объединяет разблокировку 1080p 60 FPS, реакции на Soundboard и пульт в панели звонка.": "Installed in 1 click from Zekam settings — combines 1080p 60 FPS unlock, Soundboard meme reactions, and native Discord voice-bar controls.",
+        "14 мем-анимаций": "14 FX animations",
+        "Проезд, глитч, тряска, прыжок, пульс, зум, улетание вверх и вспышка.": "Drive-by, glitch, shake, spring bounce, heartbeat, zoom, fly-away & flash.",
+        "Пульт в звонке": "Voice-bar remote",
+        "Зелёная пилюля Zekam рядом с кнопками микрофона и камеры Discord.": "Green Zekam control pill embedded right next to Discord's mic & camera buttons.",
+        "Защита от спама без просадок FPS": "Spam-proof with zero FPS drops",
+        "Даже при жёстком спаме аудиоэмодзи в войсе веб-камера остаётся плавной на 60 FPS.": "Even under heavy Soundboard spam, your webcam stays locked at silky 60 FPS.",
+        "Ультра-лёгкий Rust-движок для игр и стримов": "Ultra-light Rust engine for gaming & streaming",
+        "Zekam написан на Rust + Tauri с аппаратным декодированием D3D11VA и нулевыми аллокациями на кадр — не мешает играм даже на слабом ПК.": "Built with Rust + Tauri, D3D11VA hardware decoding, and zero per-frame heap allocations — won't steal FPS in games.",
+        "0.08% CPU в простое": "0.08% idle CPU",
+        "Никаких пустых циклов ожидания — потоки спят на Condvar.": "Zero busy-polling — worker threads sleep cleanly on Condvar.",
+        "Минус 128 МБ ОЗУ": "Ultra-lean RAM",
+        "Чистый Working Set и отсутствие лишних копий 1080p-кадров.": "Trimmed Working Set and zero redundant 1080p frame clones.",
+        "Всё уже в комплекте": "Batteries included",
+        "ADB, драйвер виртуальной камеры, ONNX Runtime, RVM-модель и плагин Discord работают из коробки.": "ADB, virtual camera driver, ONNX Runtime, RVM matting model & Discord plugin work out of the box.",
+        "Универсальный Android 8–16": "Universal Android 8–16",
+        "Проверено на OnePlus, Xiaomi / Redmi / Poco (включая Dimensity MT6897), Samsung и Pixel. Умный подбор High-Speed 60 FPS профилей.": "Tested on OnePlus, Xiaomi / Redmi / Poco (including Dimensity MT6897), Samsung & Pixel with smart High-Speed 60 FPS probing.",
+        "Виртуальная камера Windows": "Windows Virtual Camera",
+        "DirectShow-драйвер сразу виден в Discord, OBS, Telegram, Zoom и браузерах. Название устройства можно поменять в настройках.": "DirectShow virtual camera works instantly in Discord, OBS, Telegram, Zoom & browsers. Renameable in settings.",
+        "Живой Pixel Material You": "Expressive Material You",
+        "Горизонтальный и вертикальный режимы на смартфоне, чистый интерфейс без мусора и пошаговые подсказки подключения прямо в окне.": "Landscape & portrait mobile layouts, clutter-free Pixel aesthetic, and built-in interactive setup guides.",
+        "Загрузка": "Downloads",
+        "Установи Zekam на ПК и смартфон": "Install Zekam on PC & Phone",
+        "Zekam для ПК": "Zekam for Windows",
+        "Оптимизированный Rust-клиент с AI-студией, автообновлением, виртуальной камерой и установкой плагина Discord в 1 клик.": "Optimized Rust desktop client with AI Studio, auto-updater, virtual camera, and 1-click BetterDiscord plugin install.",
+        "EXE • x64 • ~15 МБ": "EXE • x64 • ~15 MB",
+        "Скачать Zekam.exe": "Download Zekam.exe",
+        "Zekam для Android": "Zekam for Android",
+        "Подписанный APK с 1080p 60 FPS High Profile, переключением линз, Wi-Fi Low-Latency Lock, фоновой работой и автообновлением.": "Signed APK with 1080p 60 FPS High Profile, multi-lens switching, Wi-Fi Low-Latency Lock, background mode & auto-updates.",
+        "APK • Signed • ~2.6 МБ": "APK • Signed • ~2.6 MB",
+        "Скачать Zekam APK": "Download Zekam APK",
+        "Плагин ZekamDiscord": "ZekamDiscord Plugin",
+        "Единый плагин: 1080p 60 FPS камера в звонках, 14 анимаций на Soundboard и панель управления Zekam прямо в баре Discord.": "All-in-one plugin: 1080p 60 FPS calls, 14 Soundboard FX animations, and native Zekam controls inside Discord's voice bar.",
+        "Также ставится в 1 клик из настроек Zekam": "Also installs in 1 click from Zekam settings",
+        "Скачать плагин .js": "Download plugin .js",
+        "Скачать Debug APK": "Download Debug APK",
+        "Быстрый старт": "Quick Start",
+        "Запуск за 3 шага": "Up and running in 3 steps",
+        "Запусти на смартфоне": "Launch on Android",
+        "Подключи к ПК": "Connect to Windows",
+        "Выбери Zekam в Discord / OBS": "Pick Zekam in Discord / OBS",
+        "Обратная связь • Telegram": "Feedback • Telegram",
+        "Нашёл баг или есть крутая идея?": "Found a bug or have an idea?",
+        "Сообщение уходит напрямую разработчику в Telegram-бота — без почты и лишних регистраций. Фиксы прилетают автоматически через автообновление.": "Messages go straight to the developer's Telegram bot — no email or accounts needed. Fixes roll out via auto-update.",
+        "Написать разработчику": "Message Developer",
+        "Статус обновлений": "Update Status",
+        "Жалоба / Предложение": "Bug / Feature",
+        "Отправить в Telegram": "Send to Telegram",
+        "Доставляется напрямую в бот Relabsov": "Delivered directly to Relabsov's bot",
+        "Сообщить о баге": "Report a Bug",
+        "Предложить идею": "Suggest a Feature",
+        "Твой Telegram / Discord": "Your Telegram / Discord",
+        "Модель смартфона": "Phone model",
+        "Категория": "Category",
+        "Способ подключения": "Connection",
+        "Что случилось?": "What happened?",
+        "Диагностический лог (необязательно)": "Diagnostic log (optional)",
+        "Подключение USB / Wi-Fi": "USB / Wi-Fi connection",
+        "Фризы / низкий FPS": "Stutters / low FPS",
+        "Камера / линзы / качество": "Camera / lenses / quality",
+        "AI-фон / студия / эффекты": "AI background / studio / FX",
+        "Предложение новой фичи": "Feature request",
+        "Другое": "Other",
+        "USB-кабель": "USB cable",
+        "И USB, и Wi-Fi": "Both USB & Wi-Fi"
+      };
+      const EN_RICH = new Map([
+        ['<b>0.1–3%</b> CPU в фоне', '<b>0.1–3%</b> background CPU'],
+        ['<b>11 Мбит/с</b> H.264 High', '<b>11 Mbps</b> H.264 High'],
+        ['<b>1 клик</b> обновления', '<b>1-click</b> updates'],
+        ['<b>Все модули камеры:</b> ширик 0.6×, основа 1×, 2×, 3× телевик и фронталка с переключением с ПК.', '<b>All camera lenses:</b> 0.6× ultrawide, 1× main, 2×, 3× telephoto &amp; front camera switched straight from PC.'],
+        ['<b>Плавный зум, вспышка и экспозиция:</b> управляй смартфоном прямо мышкой, не трогая штатив.', '<b>Smooth zoom, flash &amp; exposure:</b> control your phone with your mouse without touching the tripod.'],
+        ['<b>Автопоиск по Wi-Fi:</b> телефон сам появляется в списке в локальной сети, плюс режим OLED-блэкаута.', '<b>Wi-Fi auto-discovery:</b> your phone shows up automatically on LAN, plus OLED screen-off mode.'],
+        ['Встроенная нейросеть <b>Robust Video Matting 16:9</b> чисто отделяет тебя от комнаты без хромакея, мерцания и рваных краёв.', 'Built-in <b>Robust Video Matting 16:9</b> cleanly separates you from the room — no green screen, flicker, or jagged edges.'],
+        ['<b>DSLR-размытие фона</b> с точной силой боке и стабильными 60 FPS на выходе.', '<b>DSLR background blur</b> with adjustable bokeh strength and rock-solid 60 FPS output.'],
+        ['<b>Фон позади и стикеры поверх:</b> свободная трансформация мышкой прямо по живому превью.', '<b>Custom background &amp; overlays:</b> Photoshop-style Free Transform right over the live preview.'],
+        ['<b>Пресеты и цветокор:</b> зеркало, поворот, Ч/Б кинофильтр и мгновенный стоп-кадр по клавише F.', '<b>Presets &amp; color grading:</b> mirror, rotate, B&amp;W cinema filter, and instant freeze-frame on key F.'],
+        ['<b>Камера 1080p 60 FPS в Discord:</b> снимает стандартные ограничения захвата и битрейта.', '<b>1080p 60 FPS Discord calls:</b> unlocks standard webcam capture &amp; bitrate caps.'],
+        ['<b>14 анимаций на звуки Soundboard:</b> картинка резко вылетает поверх или в фоне и плавно исчезает.', '<b>14 Soundboard FX animations:</b> images pop in over or behind you and smoothly fade out.'],
+        ['<b>Кнопки прямо в баре звонка Discord:</b> стоп-кадр, размытие, зум, фонарик и запуск мемов в 1 клик.', '<b>Controls inside Discord voice bar:</b> freeze, blur, zoom, flashlight &amp; meme triggers in 1 click.'],
+        ['<b>Адаптивное превью:</b> 24 FPS в фокусе, 2 FPS за окном игры и 0 FPS в трее — при 60 FPS в виртуальной камере.', '<b>Adaptive preview:</b> 24 FPS focused, 2 FPS behind games, 0 FPS in tray — while Virtual Cam stays 60 FPS.'],
+        ['<b>Пул памяти без утечек:</b> переиспользование 6 МБ видеобуферов и автоочистка ОЗУ в трее (~6 МБ Working Set).', '<b>Zero-leak buffer pool:</b> recycles 6 MB video frames and trims RAM in tray (~6 MB Working Set).'],
+        ['<b>Ленивый AI без spin-wait:</b> нейросеть загружается только при включении фона и не греет процессор в простое.', '<b>Lazy AI without spin-wait:</b> neural matting loads only when enabled and never heats your CPU at idle.'],
+        ['Все файлы раздаются напрямую с <b>zekam.relabsov.ru</b>. После установки свежие обновления прилетают сами прямо внутрь приложения.', 'All downloads are served directly from <b>zekam.relabsov.ru</b>. Once installed, future updates arrive automatically inside the app.'],
+        ['<b>Нужна диагностика камеры на редком смартфоне?</b> Скачай <b>Zekam Debug APK</b> — он ставится параллельно основному приложению и собирает точный лог кодека, линз и FPS.', '<b>Need camera diagnostics on a specific phone?</b> Grab <b>Zekam Debug APK</b> — installs alongside the main app and captures full codec, lens &amp; FPS logs.'],
+        ['Установи Zekam APK, выдай доступ к камере и нажми <b>«Запустить»</b>. Для USB включи «Отладку по USB» в меню разработчика.', 'Install Zekam APK, allow camera access, and tap <b>Start</b>. For USB, enable USB Debugging in Developer Options.'],
+        ['В Zekam на ПК выбери <b>USB</b> (нажми обновить и выбери смартфон) или <b>Wi-Fi</b> (найдётся сам в локальной сети) и нажми <b>«Подключить»</b>.', 'In Zekam on PC pick <b>USB</b> (refresh and select your phone) or <b>Wi-Fi</b> (auto-discovered on LAN) and click <b>Connect</b>.'],
+        ['Нажми <b>«Включить вебку»</b> внизу и выбери камеру <b>Zekam</b> в Discord, OBS или Telegram. При желании добавь плагин BetterDiscord в настройках.', 'Click <b>Start Virtual Cam</b> below and pick <b>Zekam</b> in Discord, OBS or Telegram. Optionally install the BetterDiscord plugin from Settings.']
+      ]);
+      const EN_HTML = {
+        heroH1: 'Your Android as a<br /><span class="m3-highlight"><span style="white-space:nowrap;">1080p 60 FPS</span> webcam</span>',
+        heroDesc: 'Zekam turns any Android phone into an ultra-smooth camera for <b>Discord, OBS, Telegram &amp; Zoom</b> over USB or Wi-Fi. Featuring AI background matting, Free Transform, Soundboard reactions, and minimal PC overhead.',
+        footerCopy: '© 2026 <b>Zekam</b> by <a href="https://relabsov.ru" style="color:var(--md-primary);text-decoration:none;font-weight:700;">Relabsov</a>. Free &amp; ad-free.'
+      };
+      const RU_ORIGINALS = new Map();
+      const RU_RICH_ELS = [];
+      const heroH1 = document.querySelector('.hero h1');
+      const heroDesc = document.querySelector('.hero-desc');
+      const footerCopy = document.querySelector('footer .footer-inner > div:first-child');
+      const ruH1 = heroH1 ? heroH1.innerHTML : '';
+      const ruDesc = heroDesc ? heroDesc.innerHTML : '';
+      const ruFooter = footerCopy ? footerCopy.innerHTML : '';
+      document.querySelectorAll('span, p').forEach((el) => {
+        const html = el.innerHTML.trim().replace(/\s+/g, ' ');
+        if (EN_RICH.has(html)) {
+          RU_RICH_ELS.push({ el, ru: el.innerHTML, en: EN_RICH.get(html) });
+        }
+      });
+      const richSet = new Set(RU_RICH_ELS.map(x => x.el));
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        if (node.parentElement && richSet.has(node.parentElement)) continue;
+        const trimmed = node.nodeValue.trim();
+        if (EN_EXACT[trimmed]) {
+          RU_ORIGINALS.set(node, node.nodeValue);
+        }
+      }
+      const lensLabels = {
+        ru: [
+          'Широкоугольный • 0.6× • Макс. охват',
+          'Основной модуль • 1.0× • High Profile',
+          'Портретный зум • 2.0× • 60 FPS',
+          'Телеобъектив • 3.0× • 60 FPS'
+        ],
+        en: [
+          'Ultrawide • 0.6× • Max field of view',
+          'Main sensor • 1.0× • High Profile',
+          'Portrait zoom • 2.0× • 60 FPS',
+          'Telephoto • 3.0× • 60 FPS'
+        ]
+      };
+      function applySiteLang(lang) {
+        currentSiteLang = lang;
+        const isEn = lang === 'en';
+        document.documentElement.lang = lang;
+        document.title = isEn
+          ? 'Zekam — Turn Your Android into a 1080p 60 FPS Webcam'
+          : 'Zekam — Смартфон как веб-камера 1080p 60 FPS для Discord и OBS';
+        RU_ORIGINALS.forEach((orig, n) => {
+          const t = orig.trim();
+          n.nodeValue = isEn ? orig.replace(t, EN_EXACT[t]) : orig;
+        });
+        RU_RICH_ELS.forEach(({ el, ru, en }) => {
+          el.innerHTML = isEn ? en : ru;
+        });
+        if (heroH1) heroH1.innerHTML = isEn ? EN_HTML.heroH1 : ruH1;
+        if (heroDesc) heroDesc.innerHTML = isEn ? EN_HTML.heroDesc : ruDesc;
+        if (footerCopy) footerCopy.innerHTML = isEn ? EN_HTML.footerCopy : ruFooter;
+        const repPhone = document.getElementById('repPhone');
+        const repLog = document.getElementById('repLog');
+        if (repPhone) repPhone.placeholder = isEn ? 'e.g. Xiaomi 14T / Pixel 9' : 'Например: Xiaomi 14T';
+        if (repLog) repLog.placeholder = isEn ? 'Paste log from Zekam (Settings -> Copy PC diagnostics or Zekam Debug)' : 'Вставь сюда лог из Zekam (Настройки -> Скопировать диагностику ПК или Zekam Debug)';
+        setReportKind(reportKind);
+        document.querySelectorAll('.lens-btn').forEach((btn, idx) => {
+          const lbl = lensLabels[lang][idx];
+          if (lbl) {
+            btn.dataset.label = lbl;
+            if (btn.classList.contains('active')) simLensLabel.textContent = lbl;
+          }
+        });
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+        try { localStorage.setItem('zekam_lang', lang); } catch {}
+      }
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => applySiteLang(btn.dataset.lang));
+      });
+      const savedLang = (() => {
+        try { return localStorage.getItem('zekam_lang'); } catch { return null; }
+      })();
+      const sysLang = (navigator.language || 'en').toLowerCase();
+      const initLang = (savedLang === 'ru' || savedLang === 'en')
+        ? savedLang
+        : ((sysLang.startsWith('ru') || sysLang.startsWith('uk') || sysLang.startsWith('be')) ? 'ru' : 'en');
+      if (initLang === 'en') applySiteLang('en');
+    })();
+</script>
+</body>
+</html>

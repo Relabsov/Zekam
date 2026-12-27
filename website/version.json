@@ -1,0 +1,10 @@
+{
+  "pcBuild": 5,
+  "apkBuild": 5,
+  "notes": "Clean Zekam branding, EN/RU localization, hardened Cloudflare security, and stability updates",
+  "notesRu": "Чистое оформление Zekam, локализация RU / EN, усиленная защита и обновления стабильности",
+  "pcExeUrl": "https://zekam.relabsov.ru/Zekam.exe",
+  "apkUrl": "https://zekam.relabsov.ru/Zekam.apk",
+  "apkDebugUrl": "https://zekam.relabsov.ru/Zekam-Debug.apk",
+  "pluginUrl": "https://zekam.relabsov.ru/ZekamDiscord.plugin.js"
+}

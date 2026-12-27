@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Deep optic barrel ring -->
+    <path
+        android:fillColor="#1F242D"
+        android:pathData="M54,24 A30,30 0 1,0 54,84 A30,30 0 1,0 54,24 Z" />
+    <path
+        android:fillColor="#171B22"
+        android:pathData="M54,28 A26,26 0 1,0 54,80 A26,26 0 1,0 54,28 Z" />
+    <!-- Top-left kinetic aperture arc (pale periwinkle #D3E3FD) -->
+    <path
+        android:strokeColor="#D3E3FD"
+        android:strokeWidth="5.8"
+        android:strokeLineCap="round"
+        android:pathData="M36.3,63.0 A20,20 0 0,1 67.5,39.3" />
+    <!-- Bottom-right kinetic aperture arc (calm pixel blue #74A8F8) -->
+    <path
+        android:strokeColor="#74A8F8"
+        android:strokeWidth="5.8"
+        android:strokeLineCap="round"
+        android:pathData="M71.7,45.0 A20,20 0 0,1 40.5,68.7" />
+    <!-- Inner dark optic iris -->
+    <path
+        android:fillColor="#111419"
+        android:pathData="M54,43 A11,11 0 1,0 54,65 A11,11 0 1,0 54,43 Z" />
+    <!-- Mint live pupil (#B7F397) -->
+    <path
+        android:fillColor="#B7F397"
+        android:pathData="M54,46.6 A7.4,7.4 0 1,0 54,61.4 A7.4,7.4 0 1,0 54,46.6 Z" />
+    <!-- White glass specular highlight -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M51.1,48.9 A2.2,2.2 0 1,0 51.1,53.3 A2.2,2.2 0 1,0 51.1,48.9 Z" />
+</vector>

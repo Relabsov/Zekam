@@ -1,0 +1,41 @@
+[package]
+name = "awc"
+version = "1.0.0"
+description = "Zekam — 1080p 60 FPS Android Webcam"
+authors = ["Relabsov"]
+edition = "2024"
+
+[lib]
+name = "tauri_client_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+reqwest = { version = "0.12", features = ["json", "blocking", "stream"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp"] }
+zune-jpeg = "0.4"
+serde_json = "1"
+tauri-plugin-process = "2"
+tauri-plugin-store = "2"
+ffmpeg-next = { version = "8.1.0", default-features = false, features = ["codec", "format", "software-scaling"] }
+ffmpeg-sys-next = { version = "8.1.0", default-features = false, features = ["avcodec", "avformat", "swscale"] }
+base64 = "0.22"
+fontdue = "0.9"
+ort = { version = "=2.0.0-rc.9", default-features = false, features = ["load-dynamic"] }
+ort-sys = { version = "=2.0.0-rc.9", default-features = false }
+rayon = "1.10"
+futures-util = "0.3"
+tokio = { version = "1", features = ["process", "macros", "net", "time", "rt", "io-util"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+v4l = "0.14"
+
+[profile.release]
+opt-level = 3
+strip = true
+codegen-units = 16
