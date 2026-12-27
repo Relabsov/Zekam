@@ -43,7 +43,7 @@ Most phone-to-webcam apps lock **1080p 60 FPS** behind paid subscriptions, slap 
 - **True 1080p 60 FPS** over **USB (~35 ms latency)** and **Wi-Fi** (LAN auto-discovery + Android `WIFI_MODE_FULL_LOW_LATENCY` lock + dedicated 40-frame queue).
 - **Multi-Lens Control from PC:** Switch between ultrawide (`0.6×`), main (`1×`), portrait (`2×`), telephoto (`3×`), and front camera, plus smooth zoom, flashlight, and exposure.
 - **Screen-Off Background Mode:** Keeps streaming at 60 FPS with your phone screen locked or in OLED blackout mode.
-- **Universal Android 8–16 Support:** Tested on OnePlus, Xiaomi / Redmi / Poco (including Dimensity MT6897), Samsung, and Google Pixel.
+- **Tested Devices & Open Testing:** Currently verified only on **OnePlus 12** and **Xiaomi 14T** (Android 8–16 supported in architecture — we welcome community reports to expand the verified devices list!).
 
 ### Built-in AI Studio
 - **Robust Video Matting (RVM 16:9):** Clean, flicker-free neural background separation without a green screen.
@@ -117,6 +117,14 @@ cd android-app
 ./gradlew assembleRelease
 ```
 *(Optional signing env vars: `ZEKAM_KEYSTORE_PATH`, `ZEKAM_KEYSTORE_PASSWORD`, `ZEKAM_KEY_ALIAS`, `ZEKAM_KEY_PASSWORD`.)*
+
+---
+
+## Transparency & Tested Devices
+
+- **Built with AI:** To be completely transparent, the entire **Zekam** project (Windows client, Android app, BetterDiscord plugin, installer, and website) was created with the help of **Gemini Neon (Antigravity)**.
+- **Currently Tested Devices:** At this stage, Zekam has been real-world tested **only on OnePlus 12 and Xiaomi 14T**.
+- **Help Us Expand Device Support:** We are open to expanding the list of verified devices! If you try Zekam on another smartphone, please let us know how it runs (or share a log from `Zekam-Debug.apk` if any lens/FPS quirk pops up) via [**GitHub Issues**](https://github.com/Relabsov/Zekam/issues) or [**zekam.relabsov.ru/#report**](https://zekam.relabsov.ru/#report).
 
 ---
 
