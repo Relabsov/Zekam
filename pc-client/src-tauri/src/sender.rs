@@ -400,7 +400,7 @@ impl ParallelSws {
                     w,
                     slice_h,
                     ffi::AVPixelFormat::AV_PIX_FMT_BGR24,
-                    ffi::SWS_FAST_BILINEAR as i32,
+                    1i32, // SWS_FAST_BILINEAR
                     ptr::null_mut(),
                     ptr::null_mut(),
                     ptr::null(),
