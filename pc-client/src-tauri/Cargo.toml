@@ -1,7 +1,7 @@
 [package]
 name = "awc"
-version = "1.0.0"
-description = "Zekam — 1080p 60 FPS Android Webcam"
+version = "1.4.0"
+description = "Zekam — 1080p 60 FPS Android, Webcam & GoPro Virtual Camera"
 authors = ["Relabsov"]
 edition = "2024"
 
@@ -31,6 +31,16 @@ ort-sys = { version = "=2.0.0-rc.9", default-features = false }
 rayon = "1.10"
 futures-util = "0.3"
 tokio = { version = "1", features = ["process", "macros", "net", "time", "rt", "io-util"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_Media_MediaFoundation",
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_Networking_WinSock",
+] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 v4l = "0.14"

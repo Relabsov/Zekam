@@ -236,6 +236,14 @@ fn fx_pool() -> &'static rayon::ThreadPool {
     })
 }
 
+pub fn run_in_fx_pool<OP, R>(op: OP) -> R
+where
+    OP: FnOnce() -> R + Send,
+    R: Send,
+{
+    fx_pool().install(op)
+}
+
 // Reusable thread-local LUTs & scratch buffers (ZERO per-frame heap allocations!)
 struct CachedLuts {
     w: usize,

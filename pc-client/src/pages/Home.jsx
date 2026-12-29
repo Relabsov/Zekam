@@ -162,6 +162,22 @@ export default function Home() {
   const [selectedDeviceId, setSelectedDeviceId] = useState("");
   const [devicesLoading, setDevicesLoading] = useState(false);
 
+  // Local Windows Webcams (Media Foundation)
+  const [localWebcams, setLocalWebcams] = useState([]);
+  const [selectedWebcamId, setSelectedWebcamId] = useState(saved.selectedWebcamId || "");
+  const [webcamsLoading, setWebcamsLoading] = useState(false);
+
+  // Native GoPro USB Webcam (Hero 8-13 / Hero 12)
+  const [goproDevices, setGoproDevices] = useState([]);
+  const [goproIp, setGoproIp] = useState(saved.goproIp || "");
+  const [goproFov, setGoproFov] = useState(saved.goproFov || "linear");
+  const [goproScanning, setGoproScanning] = useState(false);
+  const [goproFirewallOk, setGoproFirewallOk] = useState(true);
+
+  // Live Hardware Benchmark
+  const [benchBusy, setBenchBusy] = useState(false);
+  const [benchResult, setBenchResult] = useState("");
+
   // Stream State
   const [isConnected, setIsConnected] = useState(false);
   const [connectBusy, setConnectBusy] = useState(false);
@@ -255,11 +271,73 @@ export default function Home() {
     }
   };
 
+  const refreshLocalWebcams = async (silent = false) => {
+    setWebcamsLoading(true);
+    try {
+      const list = await invoke("list_local_webcams");
+      const arr = Array.isArray(list) ? list : [];
+      setLocalWebcams(arr);
+      if (arr.length > 0) {
+        setSelectedWebcamId((prev) => {
+          const valid = arr.some((c) => c.id === prev) ? prev : arr[0].id;
+          saveSettings({ selectedWebcamId: valid });
+          return valid;
+        });
+        if (!silent) notify(t.tFoundDevices(arr.length));
+      } else if (!silent) {
+        notify(t.noWebcamFound, true);
+      }
+    } catch (e) {
+      if (!silent) notify(String(e), true);
+    } finally {
+      setWebcamsLoading(false);
+    }
+  };
+
+  const scanGoPro = async (silent = false) => {
+    setGoproScanning(true);
+    try {
+      const list = await invoke("discover_gopro_cameras", {
+        manualIp: goproIp.trim() || null,
+      });
+      const arr = Array.isArray(list) ? list : [];
+      setGoproDevices(arr);
+      if (arr.length > 0) {
+        setGoproIp(arr[0].ip);
+        saveSettings({ goproIp: arr[0].ip });
+        if (!silent) notify(t.goproFoundToast(arr[0].model, arr[0].ip));
+      } else if (!silent) {
+        notify(t.goproNotFound, true);
+      }
+    } catch (e) {
+      if (!silent) notify(String(e), true);
+    } finally {
+      setGoproScanning(false);
+    }
+  };
+
+  const handleAllowGoProFirewall = async () => {
+    try {
+      const msg = await invoke("gopro_allow_firewall");
+      setGoproFirewallOk(true);
+      notify(msg);
+    } catch (e) {
+      notify(String(e), true);
+    }
+  };
+
   useEffect(() => {
     modeRef.current = mode;
     saveSettings({ mode });
     if (mode === "wifi") {
       scanWifiNetwork(true);
+    } else if (mode === "webcam") {
+      refreshLocalWebcams(true);
+    } else if (mode === "gopro") {
+      scanGoPro(true);
+      invoke("gopro_check_firewall")
+        .then((ok) => setGoproFirewallOk(Boolean(ok)))
+        .catch(() => {});
     }
   }, [mode]);
 
@@ -434,6 +512,60 @@ export default function Home() {
   };
 
   const handleConnect = async (isAutoRetry = false) => {
+    // 1. Local Windows Webcam Mode (built-in / USB webcam -> Studio + Soundboard FX -> Virtual Cam)
+    if (mode === "webcam") {
+      const camId = selectedWebcamId || localWebcams[0]?.id || "";
+      if (!camId && localWebcams.length === 0) {
+        notify(t.tSelectWebcam, true);
+        return;
+      }
+      manualStopRef.current = false;
+      setConnectBusy(true);
+      try {
+        await invoke("start_sender", {
+          source: "webcam",
+          url: `${camId}|${resolutionStr}@${targetFps}`,
+        });
+        setIsConnected(true);
+        setReconnecting(false);
+      } catch (e) {
+        notify(String(e), true);
+      } finally {
+        setConnectBusy(false);
+      }
+      return;
+    }
+
+    // 2. Native Open GoPro USB Webcam Mode (Hero 8-13 / Hero 12)
+    if (mode === "gopro") {
+      const ip = goproIp.trim() || goproDevices[0]?.ip || "";
+      if (!ip) {
+        notify(t.tEnterGoProIp, true);
+        return;
+      }
+      manualStopRef.current = false;
+      setConnectBusy(true);
+      try {
+        const msg = await invoke("gopro_start_webcam", {
+          ip,
+          resolution: resolutionStr,
+          fov: goproFov,
+        });
+        await invoke("start_sender", {
+          source: "gopro",
+          url: `${ip}|8554`,
+        });
+        setIsConnected(true);
+        setReconnecting(false);
+        notify(msg);
+      } catch (e) {
+        notify(String(e), true);
+      } finally {
+        setConnectBusy(false);
+      }
+      return;
+    }
+
     if (!effectiveIp) {
       notify(t.tEnterIp, true);
       return;
@@ -521,6 +653,9 @@ export default function Home() {
     setConnectBusy(false);
     setStats(null);
     await invoke("stop_sender").catch(() => {});
+    if (mode === "gopro" && goproIp.trim()) {
+      await invoke("gopro_stop_webcam", { ip: goproIp.trim() }).catch(() => {});
+    }
   };
 
   const applyQualityChange = async ({ nextRes = resolutionStr, nextFps = targetFps }) => {
@@ -540,6 +675,41 @@ export default function Home() {
 
     if (!isConnected) return;
 
+    if (mode === "webcam") {
+      const camId = selectedWebcamId || localWebcams[0]?.id || "";
+      switchingRef.current = true;
+      try {
+        await invoke("start_sender", {
+          source: "webcam",
+          url: `${camId}|${nextRes}@${nextFps}`,
+        });
+      } catch {
+        notify(t.tSwitchErr, true);
+      } finally {
+        setTimeout(() => (switchingRef.current = false), 300);
+      }
+      return;
+    }
+
+    if (mode === "gopro") {
+      const ip = goproIp.trim();
+      if (!ip) return;
+      switchingRef.current = true;
+      try {
+        const msg = await invoke("gopro_start_webcam", {
+          ip,
+          resolution: nextRes,
+          fov: goproFov,
+        });
+        notify(msg);
+      } catch (e) {
+        notify(String(e), true);
+      } finally {
+        setTimeout(() => (switchingRef.current = false), 500);
+      }
+      return;
+    }
+
     switchingRef.current = true;
     try {
       const res = await fetchUrl(
@@ -551,6 +721,25 @@ export default function Home() {
       notify(t.tSwitchErr, true);
     } finally {
       setTimeout(() => (switchingRef.current = false), 250);
+    }
+  };
+
+  const handleGoProFovChange = async (fov) => {
+    setGoproFov(fov);
+    saveSettings({ goproFov: fov });
+    if (!isConnected || mode !== "gopro" || !goproIp.trim()) return;
+    switchingRef.current = true;
+    try {
+      const msg = await invoke("gopro_set_fov", {
+        ip: goproIp.trim(),
+        resolution: resolutionStr,
+        fov,
+      });
+      notify(msg);
+    } catch (e) {
+      notify(String(e), true);
+    } finally {
+      setTimeout(() => (switchingRef.current = false), 500);
     }
   };
 
@@ -841,22 +1030,25 @@ export default function Home() {
         {/* Center Connection Strip */}
         <div className="flex items-center gap-2">
           <div className="flex p-1 rounded-full bg-[#10140f]">
-            <button
-              onClick={() => setMode("usb")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                mode === "usb" ? "bg-[#2a3427] text-[#ecf2e8]" : "text-[#93a08d] hover:text-white"
-              }`}
-            >
-              USB
-            </button>
-            <button
-              onClick={() => setMode("wifi")}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
-                mode === "wifi" ? "bg-[#2a3427] text-[#ecf2e8]" : "text-[#93a08d] hover:text-white"
-              }`}
-            >
-              Wi-Fi
-            </button>
+            {[
+              { id: "usb", label: "USB" },
+              { id: "wifi", label: "Wi-Fi" },
+              { id: "webcam", label: t.modeWebcam },
+              { id: "gopro", label: t.modeGoPro },
+            ].map((m) => (
+              <button
+                key={m.id}
+                onClick={() => {
+                  if (isConnected && mode !== m.id) handleDisconnect();
+                  setMode(m.id);
+                }}
+                className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                  mode === m.id ? "bg-[#2a3427] text-[#ecf2e8]" : "text-[#93a08d] hover:text-white"
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
 
           {mode === "usb" ? (
@@ -864,7 +1056,7 @@ export default function Home() {
               <select
                 value={selectedDeviceId}
                 onChange={(e) => selectUsbDevice(e.target.value)}
-                className="bg-[#222a20] text-xs font-medium text-[#ecf2e8] rounded-full px-4 py-2 outline-none cursor-pointer min-w-[180px]"
+                className="bg-[#222a20] text-xs font-medium text-[#ecf2e8] rounded-full px-4 py-2 outline-none cursor-pointer min-w-[175px]"
               >
                 <option value="">
                   {devices.length ? t.choosePhone : t.refreshUsbPrompt}
@@ -882,6 +1074,72 @@ export default function Home() {
                 className="w-9 h-9 rounded-full bg-[#222a20] hover:bg-[#2e382b] text-sm flex items-center justify-center transition-colors cursor-pointer"
               >
                 <span className={devicesLoading ? "animate-spin inline-block" : ""}>↻</span>
+              </button>
+            </div>
+          ) : mode === "webcam" ? (
+            <div className="flex items-center gap-1.5">
+              <select
+                value={selectedWebcamId}
+                onChange={(e) => {
+                  setSelectedWebcamId(e.target.value);
+                  saveSettings({ selectedWebcamId: e.target.value });
+                }}
+                className="bg-[#222a20] text-xs font-medium text-[#ecf2e8] rounded-full px-4 py-2 outline-none cursor-pointer min-w-[190px] max-w-[230px]"
+              >
+                {localWebcams.length === 0 ? (
+                  <option value="">{t.noWebcamFound}</option>
+                ) : (
+                  localWebcams.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))
+                )}
+              </select>
+              <button
+                onClick={() => refreshLocalWebcams(false)}
+                disabled={webcamsLoading}
+                title={t.refreshWebcamTitle}
+                className="w-9 h-9 rounded-full bg-[#222a20] hover:bg-[#2e382b] text-sm flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <span className={webcamsLoading ? "animate-spin inline-block" : ""}>↻</span>
+              </button>
+            </div>
+          ) : mode === "gopro" ? (
+            <div className="flex items-center gap-1.5">
+              {goproDevices.length > 0 && (
+                <button
+                  onClick={() => {
+                    setGoproIp(goproDevices[0].ip);
+                    saveSettings({ goproIp: goproDevices[0].ip });
+                  }}
+                  title={`${goproDevices[0].model} (${goproDevices[0].ip})`}
+                  className="px-3 py-1.5 rounded-full text-xs font-semibold bg-[#2d4724] text-[#d8fac2] flex items-center gap-1.5 cursor-pointer"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#b7f397]" />
+                  <span className="max-w-[110px] truncate">{goproDevices[0].model}</span>
+                  {goproDevices[0].battery !== null && goproDevices[0].battery !== undefined && (
+                    <span className="text-[10px] opacity-80">{goproDevices[0].battery}%</span>
+                  )}
+                </button>
+              )}
+              <input
+                type="text"
+                value={goproIp}
+                onChange={(e) => {
+                  setGoproIp(e.target.value);
+                  saveSettings({ goproIp: e.target.value });
+                }}
+                placeholder={t.goproIpPlaceholder}
+                className="bg-[#222a20] text-xs font-semibold text-white rounded-full px-3.5 py-2 w-40 outline-none focus:ring-2 focus:ring-[#b7f397]/40"
+              />
+              <button
+                onClick={() => scanGoPro(false)}
+                disabled={goproScanning}
+                title={t.scanGoProTitle}
+                className="w-9 h-9 rounded-full bg-[#222a20] hover:bg-[#2e382b] text-sm flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <span className={goproScanning ? "animate-spin inline-block" : ""}>↻</span>
               </button>
             </div>
           ) : (
@@ -1011,9 +1269,27 @@ export default function Home() {
             <div className="space-y-1">
               <h2 className="text-xl font-bold text-[#ecf2e8] tracking-tight">Zekam</h2>
               <p className="text-xs text-[#93a08d]">
-                {mode === "usb" ? t.idleUsbHint : t.idleWifiHint}
+                {mode === "usb"
+                  ? t.idleUsbHint
+                  : mode === "wifi"
+                  ? t.idleWifiHint
+                  : mode === "webcam"
+                  ? t.idleWebcamHint
+                  : t.idleGoProHint}
               </p>
             </div>
+
+            {mode === "gopro" && !goproFirewallOk && (
+              <div className="p-3 rounded-2xl bg-[#3e2e00]/80 border border-[#ffdf9e]/25 text-left text-xs text-[#ffdf9e] flex items-center justify-between gap-2">
+                <span className="text-[11px]">{t.goproFirewallWarn}</span>
+                <button
+                  onClick={handleAllowGoProFirewall}
+                  className="px-3 py-1.5 rounded-full bg-[#b7f397] text-[#0e2d04] text-[11px] font-bold cursor-pointer shrink-0"
+                >
+                  {t.goproAllowFirewallBtn}
+                </button>
+              </div>
+            )}
 
             {/* Smart Contextual USB Diagnostics Banner */}
             {mode === "usb" && usbHint === "unauthorized" && (
@@ -1158,8 +1434,8 @@ export default function Home() {
           />
         )}
 
-        {/* Pixel Camera Floating Lens Pill Bar (0.6× | 1× | 2× | 3× + Smooth Zoom >= 1.0×) */}
-        {isConnected && camera === "back" && backLenses.length > 0 && (
+        {/* Pixel Camera Floating Lens Pill Bar (Phone only) */}
+        {isConnected && (mode === "usb" || mode === "wifi") && camera === "back" && backLenses.length > 0 && (
           <div
             onClick={(e) => e.stopPropagation()}
             className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#10140f]/86 backdrop-blur-lg border border-[#b7f397]/14 shadow-xl z-20"
@@ -1203,6 +1479,33 @@ export default function Home() {
             <span className="pr-1.5 min-w-[34px] text-right text-[11px] font-semibold text-[#b7f397]">
               {zoom.value.toFixed(1)}×
             </span>
+          </div>
+        )}
+
+        {/* GoPro Floating FOV Pill Bar (Linear | Wide | Narrow | SuperView) */}
+        {isConnected && mode === "gopro" && (
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-1.5 px-2 py-1 rounded-full bg-[#10140f]/86 backdrop-blur-lg border border-[#b7f397]/14 shadow-xl z-20"
+          >
+            {[
+              { id: "linear", label: t.goproFovLinear },
+              { id: "wide", label: t.goproFovWide },
+              { id: "narrow", label: t.goproFovNarrow },
+              { id: "superview", label: t.goproFovSuperview },
+            ].map((item) => (
+              <button
+                key={item.id}
+                onClick={() => handleGoProFovChange(item.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
+                  goproFov === item.id
+                    ? "bg-[#b7f397] text-[#0e2d04]"
+                    : "text-[#cfd8ca] hover:text-white hover:bg-white/8"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         )}
 
@@ -1401,6 +1704,28 @@ export default function Home() {
                   ? t.installUpdateBtn
                   : t.checkUpdatesBtn}
               </button>
+              <button
+                disabled={benchBusy}
+                onClick={async () => {
+                  setBenchBusy(true);
+                  try {
+                    const res = await invoke("run_pc_benchmark");
+                    setBenchResult(res);
+                  } catch (e) {
+                    notify(String(e), true);
+                  } finally {
+                    setBenchBusy(false);
+                  }
+                }}
+                className="w-full py-1.5 rounded-full bg-[#222a20] hover:bg-[#2e382b] text-[#b7f397] text-[11px] font-semibold cursor-pointer"
+              >
+                {benchBusy ? t.benchRunning : t.runBenchBtn}
+              </button>
+              {benchResult && (
+                <div className="p-2.5 rounded-2xl bg-[#10150e] border border-[#b7f397]/15 text-[10px] font-mono text-[#d8fac2] leading-relaxed select-text">
+                  {benchResult}
+                </div>
+              )}
               <button
                 onClick={async () => {
                   try {
@@ -1669,8 +1994,9 @@ export default function Home() {
 
             <div className="flex p-1 rounded-full bg-[#10140f]">
               {[
-                { id: "usb", label: "USB (60 FPS)" },
+                { id: "usb", label: "USB" },
                 { id: "wifi", label: "Wi-Fi" },
+                { id: "gopro", label: "GoPro" },
                 { id: "obs", label: "Discord / OBS" },
               ].map((gt) => (
                 <button
@@ -1725,6 +2051,31 @@ export default function Home() {
                 <div className="p-3 rounded-2xl bg-[#121710] space-y-1">
                   <div className="font-bold text-[#ecf2e8]">{t.guideWifi3Title}</div>
                   <div>{t.guideWifi3Body}</div>
+                </div>
+              </div>
+            )}
+
+            {guideTab === "gopro" && (
+              <div className="space-y-2.5 text-xs text-[#cfd8ca] leading-relaxed">
+                <div className="p-3 rounded-2xl bg-[#121710] space-y-1">
+                  <div className="font-bold text-[#ecf2e8]">{t.guideGoPro1Title}</div>
+                  <div>{t.guideGoPro1Body}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-[#121710] space-y-1">
+                  <div className="font-bold text-[#ecf2e8]">{t.guideGoPro2Title}</div>
+                  <div>{t.guideGoPro2Body}</div>
+                </div>
+                <div className="p-3 rounded-2xl bg-[#121710] space-y-1">
+                  <div className="font-bold text-[#ecf2e8]">{t.guideGoPro3Title}</div>
+                  <div>{t.guideGoPro3Body}</div>
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    onClick={handleAllowGoProFirewall}
+                    className="px-4 py-2 rounded-full bg-[#b7f397] text-[#0e2d04] text-xs font-bold cursor-pointer"
+                  >
+                    {t.goproAllowFirewallBtn}
+                  </button>
                 </div>
               </div>
             )}

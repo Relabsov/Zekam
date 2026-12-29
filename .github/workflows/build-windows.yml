@@ -1,0 +1,77 @@
+name: Build Zekam Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "pc-client/**"
+      - ".github/workflows/build-windows.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Setup Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo & FFmpeg SDK
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            pc-client/src-tauri/target
+            C:/zekam-deps
+          key: win-zekam-v14-${{ hashFiles('pc-client/src-tauri/Cargo.toml') }}
+          restore-keys: win-zekam-v14-
+
+      - name: Download FFmpeg 8.0 LGPL SDK & libclang
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "C:\zekam-deps" | Out-Null
+          if (-not (Test-Path "C:\zekam-deps\ffmpeg-sdk\include")) {
+            Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.0-latest-win64-lgpl-shared-8.0.zip" -OutFile "C:\zekam-deps\ffmpeg.zip" -UseBasicParsing
+            Expand-Archive -Path "C:\zekam-deps\ffmpeg.zip" -DestinationPath "C:\zekam-deps\ff-ex" -Force
+            $inner = Get-ChildItem "C:\zekam-deps\ff-ex" -Directory | Select-Object -First 1
+            Move-Item $inner.FullName "C:\zekam-deps\ffmpeg-sdk"
+          }
+          if (-not (Test-Path "C:\zekam-deps\libclang\runtimes\win-x64\native\libclang.dll")) {
+            Invoke-WebRequest -Uri "https://www.nuget.org/api/v2/package/libclang.runtime.win-x64" -OutFile "C:\zekam-deps\libclang.zip" -UseBasicParsing
+            Expand-Archive -Path "C:\zekam-deps\libclang.zip" -DestinationPath "C:\zekam-deps\libclang" -Force
+          }
+
+      - name: Install frontend dependencies
+        working-directory: pc-client
+        run: npm install --no-audit --no-fund
+
+      - name: Build production Zekam.exe (Tauri v2 custom-protocol)
+        working-directory: pc-client
+        shell: pwsh
+        env:
+          FFMPEG_DIR: C:\zekam-deps\ffmpeg-sdk
+          LIBCLANG_PATH: C:\zekam-deps\libclang\runtimes\win-x64\native
+        run: |
+          $env:PATH = "C:\zekam-deps\ffmpeg-sdk\bin;$env:PATH"
+          New-Item -ItemType Directory -Force -Path "src-tauri\adb" | Out-Null
+          if (-not (Test-Path "src-tauri\adb\placeholder.txt")) { Set-Content "src-tauri\adb\placeholder.txt" "ok" }
+          if (-not (Test-Path "src-tauri\softcam.dll")) { Set-Content "src-tauri\softcam.dll" "" }
+          Copy-Item "C:\zekam-deps\ffmpeg-sdk\bin\*.dll" "src-tauri\" -Force
+          npx tauri build --no-bundle
+          Copy-Item "src-tauri\target\release\awc.exe" "Zekam.exe" -Force
+          Get-Item "Zekam.exe" | Select-Object Name, Length
+
+      - name: Upload Zekam.exe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Zekam-Windows-x64
+          path: pc-client/Zekam.exe
+          retention-days: 30

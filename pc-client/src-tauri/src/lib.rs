@@ -1,12 +1,14 @@
 mod adb;
 mod discovery;
 mod effects;
+mod gopro;
 mod installer;
 mod sender;
 #[cfg(target_os = "windows")]
 mod standby;
 mod transform;
 mod updater;
+mod webcam;
 
 #[cfg(target_os = "windows")]
 #[path = "vc_windows.rs"]
@@ -26,7 +28,11 @@ static CLOSE_TO_TRAY: AtomicBool = AtomicBool::new(true);
 #[cfg(target_os = "windows")]
 unsafe extern "system" {
     fn GetCurrentProcess() -> isize;
-    fn SetProcessWorkingSetSize(hProcess: isize, dwMinimumWorkingSetSize: usize, dwMaximumWorkingSetSize: usize) -> i32;
+    fn SetProcessWorkingSetSize(
+        hProcess: isize,
+        dwMinimumWorkingSetSize: usize,
+        dwMaximumWorkingSetSize: usize,
+    ) -> i32;
 }
 
 fn trim_working_set() {
@@ -69,11 +75,8 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let show_item = MenuItemBuilder::with_id("show", "Открыть Zekam").build(app)?;
-            let hide_item =
-                MenuItemBuilder::with_id("hide", "Свернуть в трей").build(app)?;
-            let freeze_item =
-                MenuItemBuilder::with_id("freeze", "Стоп-кадр")
-                    .build(app)?;
+            let hide_item = MenuItemBuilder::with_id("hide", "Свернуть в трей").build(app)?;
+            let freeze_item = MenuItemBuilder::with_id("freeze", "Стоп-кадр").build(app)?;
             let quit_item = MenuItemBuilder::with_id("quit", "Выход").build(app)?;
 
             let tray_menu = MenuBuilder::new(app)
@@ -165,7 +168,6 @@ pub fn run() {
                     }
                 }
                 WindowEvent::Resized(size) => {
-                    // Minimized window on Windows reports 0x0 — immediately pause WebView preview encoding!
                     if size.width == 0 || size.height == 0 {
                         sender::set_window_visible(false);
                         sender::set_window_focused(false);
@@ -187,6 +189,13 @@ pub fn run() {
             adb::adb_restart_server,
             discovery::get_discovered_phones,
             discovery::scan_wifi_phones,
+            webcam::list_local_webcams,
+            gopro::discover_gopro_cameras,
+            gopro::gopro_start_webcam,
+            gopro::gopro_stop_webcam,
+            gopro::gopro_set_fov,
+            gopro::gopro_check_firewall,
+            gopro::gopro_allow_firewall,
             vc::init_cam,
             vc::get_virtual_cam_name,
             vc::rename_virtual_cam,
@@ -195,6 +204,7 @@ pub fn run() {
             sender::get_preview_enabled,
             sender::set_preview_fps,
             sender::get_pc_debug_log,
+            sender::run_pc_benchmark,
             sender::start_sender,
             sender::stop_sender,
             transform::set_transform_config,
