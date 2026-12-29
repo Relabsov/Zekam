@@ -1,0 +1,108 @@
+name: Pack Zekam Setup Installer
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to package and attach Zekam-Setup.exe"
+        required: true
+        default: "v1.4"
+
+permissions:
+  contents: write
+
+jobs:
+  pack-setup:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download release assets & compile Zekam-Setup.exe (Inno Setup 6)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag || 'v1.4' }}
+        run: |
+          New-Item -ItemType Directory -Force -Path "C:\pack\src","C:\pack\out" | Out-Null
+          gh release download $env:TAG --pattern "Zekam-v1.4-Windows-x64.zip" --pattern "Zekam.apk" --pattern "ZekamDiscord.plugin.js" -D "C:\pack" --clobber
+          Expand-Archive -Path "C:\pack\Zekam-v1.4-Windows-x64.zip" -DestinationPath "C:\pack\src" -Force
+          Copy-Item "C:\pack\Zekam.apk" "C:\pack\src\Zekam.apk" -Force
+          New-Item -ItemType Directory -Force -Path "C:\pack\src\BetterDiscord" | Out-Null
+          Copy-Item "C:\pack\ZekamDiscord.plugin.js" "C:\pack\src\BetterDiscord\ZekamDiscord.plugin.js" -Force
+
+          $iss = @"
+          #define MyAppName "Zekam"
+          #define MyAppVersion "1.4.0"
+          #define MyAppExeName "Zekam.exe"
+
+          [Setup]
+          AppId={{8D6B5E2A-4C71-4F2A-9B0E-6A4B3C8D1E9F}
+          AppName={#MyAppName}
+          AppVersion={#MyAppVersion}
+          AppVerName={#MyAppName}
+          AppPublisher=Zekam
+          DefaultDirName={autopf}\{#MyAppName}
+          DefaultGroupName={#MyAppName}
+          AllowNoIcons=yes
+          OutputDir=C:\pack\out
+          OutputBaseFilename=Zekam-Setup
+          SetupIconFile=C:\pack\src\zekam.ico
+          UninstallDisplayIcon={app}\{#MyAppExeName}
+          Compression=lzma2/max
+          SolidCompression=yes
+          WizardStyle=modern
+          PrivilegesRequired=admin
+          ArchitecturesAllowed=x64compatible
+          ArchitecturesInstallIn64BitMode=x64compatible
+          CloseApplications=force
+          RestartApplications=no
+
+          [Languages]
+          Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
+          Name: "english"; MessagesFile: "compiler:Default.isl"
+
+          [Tasks]
+          Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional:"
+          Name: "installapkfolder"; Description: "Save Android APK into app folder"; GroupDescription: "Additional:"
+
+          [Files]
+          Source: "C:\pack\src\Zekam.exe"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\zekam.ico"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\softcam.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\onnxruntime.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\rvm_mobilenetv3.onnx"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\msvcp140.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\vcruntime140.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\vcruntime140_1.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\avcodec-62.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\avformat-62.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\avutil-60.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\swresample-6.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\swscale-9.dll"; DestDir: "{app}"; Flags: ignoreversion
+          Source: "C:\pack\src\adb\*"; DestDir: "{app}\adb"; Flags: ignoreversion recursesubdirs createallsubdirs
+          Source: "C:\pack\src\Zekam.apk"; DestDir: "{app}"; Flags: ignoreversion; Tasks: installapkfolder
+          Source: "C:\pack\src\BetterDiscord\ZekamDiscord.plugin.js"; DestDir: "{app}\BetterDiscord"; Flags: ignoreversion
+
+          [Icons]
+          Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\zekam.ico"
+          Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
+          Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\zekam.ico"; Tasks: desktopicon
+
+          [Registry]
+          Root: HKLM; Subkey: "SOFTWARE\Classes\CLSID\{{860BB310-5D01-11d0-BD3B-00A0C911CE86}}\Instance\AWC Virtual Cam"; ValueType: string; ValueName: "FriendlyName"; ValueData: "Zekam"; Flags: uninsdeletevalue
+          Root: HKLM; Subkey: "SOFTWARE\Classes\CLSID\{{7CE53ADD-BFF6-4B6F-8E16-1F9C6F9189C2}}"; ValueType: string; ValueName: ""; ValueData: "Zekam"
+
+          [Run]
+          Filename: "{sys}\regsvr32.exe"; Parameters: "/s ""{app}\softcam.dll"""; Flags: runhidden waituntilterminated
+          Filename: "{sys}\reg.exe"; Parameters: "add ""HKLM\SOFTWARE\Classes\CLSID\{{860BB310-5D01-11d0-BD3B-00A0C911CE86}}\Instance\AWC Virtual Cam"" /v FriendlyName /t REG_SZ /d ""Zekam"" /f"; Flags: runhidden waituntilterminated
+          Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Zekam GoPro UDP 8554"" dir=in action=allow protocol=UDP localport=8554"; Flags: runhidden waituntilterminated
+          Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
+
+          [UninstallRun]
+          Filename: "{sys}\regsvr32.exe"; Parameters: "/u /s ""{app}\softcam.dll"""; RunOnceId: "UnregZekamCam"; Flags: runhidden waituntilterminated
+          "@
+          Set-Content -Path "C:\pack\zekam.iss" -Value $iss -Encoding UTF8
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "C:\pack\zekam.iss" /Q
+          Get-Item "C:\pack\out\Zekam-Setup.exe" | Select-Object Name, Length
+          gh release upload $env:TAG "C:\pack\out\Zekam-Setup.exe" --clobber
