@@ -39,7 +39,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path "C:\zekam-deps" | Out-Null
           if (-not (Test-Path "C:\zekam-deps\ffmpeg-sdk\include")) {
-            Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.0-latest-win64-lgpl-shared-8.0.zip" -OutFile "C:\zekam-deps\ffmpeg.zip" -UseBasicParsing
+            Invoke-WebRequest -Uri "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/latest/ffmpeg-n8.1-latest-win64-lgpl-shared-8.1.zip" -OutFile "C:\zekam-deps\ffmpeg.zip" -UseBasicParsing
             Expand-Archive -Path "C:\zekam-deps\ffmpeg.zip" -DestinationPath "C:\zekam-deps\ff-ex" -Force
             $inner = Get-ChildItem "C:\zekam-deps\ff-ex" -Directory | Select-Object -First 1
             Move-Item $inner.FullName "C:\zekam-deps\ffmpeg-sdk"
