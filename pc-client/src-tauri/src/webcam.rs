@@ -1,6 +1,7 @@
 // webcam.rs — Native Windows Media Foundation local/USB webcam capture (zero extra DLLs!).
-// Feeds any laptop or USB webcam straight into Zekam's AI Studio, Free Transform,
-// Discord Soundboard FX, and Virtual Camera pipeline, with automatic self-loop protection.
+// Properly inspects the active MF_MT_SUBTYPE and converts ANY webcam format
+// (NV12, YUY2, I420/IYUV, RGB32/BGRA, RGB24, MJPG) via FFmpeg swscale / zune-jpeg
+// straight into Zekam's AI Studio, Free Transform, Discord Soundboard FX & Virtual Camera.
 
 use serde::Serialize;
 
@@ -24,7 +25,10 @@ mod imp {
         get_virtual_cam_name, is_cam_running, push_frame, recycle_frame_buf, take_pooled_frame_buf,
         ProcessedFrame,
     };
+    use ffmpeg_next as ff;
+    use ffmpeg_sys_next as ffi;
     use std::ffi::c_void;
+    use std::ptr;
     use std::time::{Duration, Instant};
     use tauri::{AppHandle, Emitter};
     use windows::core::{Interface, GUID};
@@ -32,19 +36,33 @@ mod imp {
         IMFActivate, IMFAttributes, IMFMediaBuffer, IMFMediaSource, IMFMediaType, IMFSample,
         IMFSourceReader, MFCreateAttributes, MFCreateMediaType,
         MFCreateSourceReaderFromMediaSource, MFEnumDeviceSources, MFShutdown, MFStartup,
-        MFMediaType_Video, MFVideoFormat_RGB24, MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME,
-        MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE, MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
+        MFMediaType_Video, MFVideoFormat_I420, MFVideoFormat_IYUV, MFVideoFormat_MJPG,
+        MFVideoFormat_NV12, MFVideoFormat_RGB24, MFVideoFormat_RGB32, MFVideoFormat_YUY2,
+        MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME, MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE,
+        MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_GUID,
         MF_DEVSOURCE_ATTRIBUTE_SOURCE_TYPE_VIDCAP_SYMBOLIC_LINK, MF_MT_DEFAULT_STRIDE,
         MF_MT_FRAME_RATE, MF_MT_FRAME_SIZE, MF_MT_MAJOR_TYPE, MF_MT_SUBTYPE,
         MF_SOURCE_READER_ENABLE_VIDEO_PROCESSING,
     };
+    use windows::Win32::System::Com::{
+        CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_MULTITHREADED,
+    };
+    use zune_jpeg::JpegDecoder;
+
     const MF_API_VERSION: u32 = 0x0002_0070;
     const MF_STARTUP_NOSOCKET: u32 = 1;
     const FIRST_VIDEO_STREAM: u32 = 0xFFFF_FFFC;
     const FLAG_END_OF_STREAM: u32 = 0x0000_0002;
-    use windows::Win32::System::Com::{
-        CoInitializeEx, CoTaskMemFree, CoUninitialize, COINIT_MULTITHREADED,
-    };
+
+    #[derive(Clone, Copy, PartialEq, Debug)]
+    enum CamPixFmt {
+        Rgb24,
+        Rgb32,
+        Nv12,
+        Yuy2,
+        I420,
+        Mjpg,
+    }
 
     struct ComMfGuard {
         com_init: bool,
@@ -78,6 +96,17 @@ mod imp {
                 }
                 if self.com_init {
                     CoUninitialize();
+                }
+            }
+        }
+    }
+
+    struct SwsGuard(*mut ffi::SwsContext);
+    impl Drop for SwsGuard {
+        fn drop(&mut self) {
+            unsafe {
+                if !self.0.is_null() {
+                    ffi::sws_freeContext(self.0);
                 }
             }
         }
@@ -160,16 +189,33 @@ mod imp {
         ((v >> 32) as u32, (v & 0xFFFF_FFFF) as u32)
     }
 
+    fn classify_subtype(guid: GUID) -> Option<CamPixFmt> {
+        if guid == MFVideoFormat_RGB24 {
+            Some(CamPixFmt::Rgb24)
+        } else if guid == MFVideoFormat_RGB32 {
+            Some(CamPixFmt::Rgb32)
+        } else if guid == MFVideoFormat_NV12 {
+            Some(CamPixFmt::Nv12)
+        } else if guid == MFVideoFormat_YUY2 {
+            Some(CamPixFmt::Yuy2)
+        } else if guid == MFVideoFormat_I420 || guid == MFVideoFormat_IYUV {
+            Some(CamPixFmt::I420)
+        } else if guid == MFVideoFormat_MJPG {
+            Some(CamPixFmt::Mjpg)
+        } else {
+            None
+        }
+    }
+
     unsafe fn select_best_native_type(
         reader: &IMFSourceReader,
         target_w: u32,
         target_h: u32,
         target_fps: u32,
     ) {
-        let stream_id = FIRST_VIDEO_STREAM;
         let mut best: Option<(i64, IMFMediaType)> = None;
         for idx in 0..256u32 {
-            let Ok(mt) = (unsafe { reader.GetNativeMediaType(stream_id, idx) }) else {
+            let Ok(mt) = (unsafe { reader.GetNativeMediaType(FIRST_VIDEO_STREAM, idx) }) else {
                 break;
             };
             let Ok(size_u64) = (unsafe { mt.GetUINT64(&MF_MT_FRAME_SIZE) }) else {
@@ -179,6 +225,14 @@ mod imp {
             if w == 0 || h == 0 || w > 3840 || h > 2160 {
                 continue;
             }
+            let subtype = unsafe { mt.GetGUID(&MF_MT_SUBTYPE) }.ok();
+            let fmt_bonus: i64 = match subtype.and_then(classify_subtype) {
+                Some(CamPixFmt::Nv12) | Some(CamPixFmt::I420) => 300,
+                Some(CamPixFmt::Yuy2) => 220,
+                Some(CamPixFmt::Mjpg) => 180,
+                Some(CamPixFmt::Rgb24) | Some(CamPixFmt::Rgb32) => 260,
+                None => -500,
+            };
             let fps = unsafe { mt.GetUINT64(&MF_MT_FRAME_RATE) }
                 .ok()
                 .map(|r| {
@@ -191,27 +245,217 @@ mod imp {
                 })
                 .unwrap_or(30);
 
-            // Prefer exact or closest <= target resolution, and highest FPS up to target_fps!
             let res_diff = (w as i64 - target_w as i64).abs() + (h as i64 - target_h as i64).abs();
             let over_penalty = if w > target_w || h > target_h { 1500 } else { 0 };
             let fps_bonus = (fps.min(target_fps) as i64) * 35;
-            let score = fps_bonus - res_diff - over_penalty;
+            let score = fps_bonus + fmt_bonus - res_diff - over_penalty;
 
             if best.as_ref().map(|(s, _)| score > *s).unwrap_or(true) {
                 best = Some((score, mt));
             }
         }
         if let Some((_, best_mt)) = best {
-            let _ = unsafe { reader.SetCurrentMediaType(stream_id, None, &best_mt) };
+            let _ = unsafe { reader.SetCurrentMediaType(FIRST_VIDEO_STREAM, None, &best_mt) };
         }
     }
 
-    pub fn run_webcam_impl(
-        app: AppHandle,
-        spec: String,
-        session_id: u64,
-    ) {
-        // Spec format: "<device_id>|<width>x<height>@<fps>" (or plain device_id)
+    fn default_stride_for(fmt: CamPixFmt, width: u32) -> i32 {
+        match fmt {
+            CamPixFmt::Rgb24 => (width * 3) as i32,
+            CamPixFmt::Rgb32 => (width * 4) as i32,
+            CamPixFmt::Yuy2 => (width * 2) as i32,
+            CamPixFmt::Nv12 | CamPixFmt::I420 => width as i32,
+            CamPixFmt::Mjpg => 0,
+        }
+    }
+
+    fn create_sws_for_webcam(fmt: CamPixFmt, width: u32, height: u32) -> Option<SwsGuard> {
+        let av_fmt = match fmt {
+            CamPixFmt::Nv12 => ffi::AVPixelFormat::AV_PIX_FMT_NV12,
+            CamPixFmt::Yuy2 => ffi::AVPixelFormat::AV_PIX_FMT_YUYV422,
+            CamPixFmt::I420 => ffi::AVPixelFormat::AV_PIX_FMT_YUV420P,
+            _ => return None,
+        };
+        let ctx = unsafe {
+            ffi::sws_getContext(
+                width as i32,
+                height as i32,
+                av_fmt,
+                width as i32,
+                height as i32,
+                ffi::AVPixelFormat::AV_PIX_FMT_BGR24,
+                1i32, // SWS_FAST_BILINEAR
+                ptr::null_mut(),
+                ptr::null_mut(),
+                ptr::null(),
+            )
+        };
+        if ctx.is_null() {
+            None
+        } else {
+            Some(SwsGuard(ctx))
+        }
+    }
+
+    fn convert_sample_to_bgr(
+        slice: &[u8],
+        fmt: CamPixFmt,
+        width: u32,
+        height: u32,
+        stride: i32,
+        sws: Option<&SwsGuard>,
+    ) -> Option<Vec<u8>> {
+        let w = width as usize;
+        let h = height as usize;
+        let row_bytes = w * 3;
+        let frame_bytes = row_bytes * h;
+
+        match fmt {
+            CamPixFmt::Mjpg => {
+                let mut dec = JpegDecoder::new(slice);
+                let mut pixels = dec.decode().ok()?;
+                if pixels.len() < frame_bytes {
+                    return None;
+                }
+                for chunk in pixels[..frame_bytes].chunks_exact_mut(3) {
+                    chunk.swap(0, 2);
+                }
+                let mut out = take_pooled_frame_buf(frame_bytes);
+                out.copy_from_slice(&pixels[..frame_bytes]);
+                Some(out)
+            }
+            CamPixFmt::Rgb24 => {
+                let abs_stride = (stride.unsigned_abs() as usize).max(row_bytes);
+                let bottom_up = stride < 0;
+                let mut out = take_pooled_frame_buf(frame_bytes);
+                if !bottom_up && abs_stride == row_bytes && slice.len() >= frame_bytes {
+                    out.copy_from_slice(&slice[..frame_bytes]);
+                } else {
+                    for y in 0..h {
+                        let sy = if bottom_up { h - 1 - y } else { y };
+                        let s_off = sy * abs_stride;
+                        let d_off = y * row_bytes;
+                        if s_off + row_bytes <= slice.len() {
+                            out[d_off..d_off + row_bytes]
+                                .copy_from_slice(&slice[s_off..s_off + row_bytes]);
+                        }
+                    }
+                }
+                Some(out)
+            }
+            CamPixFmt::Rgb32 => {
+                // Windows MFVideoFormat_RGB32 is 4-byte BGRA (B, G, R, X)
+                let abs_stride = (stride.unsigned_abs() as usize).max(w * 4);
+                let bottom_up = stride < 0;
+                let mut out = take_pooled_frame_buf(frame_bytes);
+                for y in 0..h {
+                    let sy = if bottom_up { h - 1 - y } else { y };
+                    let s_off = sy * abs_stride;
+                    let d_off = y * row_bytes;
+                    if s_off + w * 4 <= slice.len() {
+                        let s_row = &slice[s_off..s_off + w * 4];
+                        let d_row = &mut out[d_off..d_off + row_bytes];
+                        for (dst, src) in d_row.chunks_exact_mut(3).zip(s_row.chunks_exact(4)) {
+                            dst[0] = src[0];
+                            dst[1] = src[1];
+                            dst[2] = src[2];
+                        }
+                    }
+                }
+                Some(out)
+            }
+            CamPixFmt::Nv12 => {
+                let sws = sws?;
+                let y_stride = (stride.unsigned_abs() as usize).max(w);
+                let uv_off = y_stride * h;
+                if slice.len() < uv_off + y_stride * (h / 2) {
+                    return None;
+                }
+                let mut out = take_pooled_frame_buf(frame_bytes);
+                let src_ptrs = [
+                    slice.as_ptr(),
+                    unsafe { slice.as_ptr().add(uv_off) },
+                    ptr::null(),
+                    ptr::null(),
+                ];
+                let src_strides = [y_stride as i32, y_stride as i32, 0, 0];
+                let dst_ptrs = [out.as_mut_ptr(), ptr::null_mut(), ptr::null_mut(), ptr::null_mut()];
+                let dst_strides = [row_bytes as i32, 0, 0, 0];
+                unsafe {
+                    ffi::sws_scale(
+                        sws.0,
+                        src_ptrs.as_ptr(),
+                        src_strides.as_ptr(),
+                        0,
+                        height as i32,
+                        dst_ptrs.as_ptr(),
+                        dst_strides.as_ptr(),
+                    );
+                }
+                Some(out)
+            }
+            CamPixFmt::Yuy2 => {
+                let sws = sws?;
+                let y_stride = (stride.unsigned_abs() as usize).max(w * 2);
+                if slice.len() < y_stride * h {
+                    return None;
+                }
+                let mut out = take_pooled_frame_buf(frame_bytes);
+                let src_ptrs = [slice.as_ptr(), ptr::null(), ptr::null(), ptr::null()];
+                let src_strides = [y_stride as i32, 0, 0, 0];
+                let dst_ptrs = [out.as_mut_ptr(), ptr::null_mut(), ptr::null_mut(), ptr::null_mut()];
+                let dst_strides = [row_bytes as i32, 0, 0, 0];
+                unsafe {
+                    ffi::sws_scale(
+                        sws.0,
+                        src_ptrs.as_ptr(),
+                        src_strides.as_ptr(),
+                        0,
+                        height as i32,
+                        dst_ptrs.as_ptr(),
+                        dst_strides.as_ptr(),
+                    );
+                }
+                Some(out)
+            }
+            CamPixFmt::I420 => {
+                let sws = sws?;
+                let y_stride = (stride.unsigned_abs() as usize).max(w);
+                let uv_stride = y_stride / 2;
+                let u_off = y_stride * h;
+                let v_off = u_off + uv_stride * (h / 2);
+                if slice.len() < v_off + uv_stride * (h / 2) {
+                    return None;
+                }
+                let mut out = take_pooled_frame_buf(frame_bytes);
+                let src_ptrs = [
+                    slice.as_ptr(),
+                    unsafe { slice.as_ptr().add(u_off) },
+                    unsafe { slice.as_ptr().add(v_off) },
+                    ptr::null(),
+                ];
+                let src_strides = [y_stride as i32, uv_stride as i32, uv_stride as i32, 0];
+                let dst_ptrs = [out.as_mut_ptr(), ptr::null_mut(), ptr::null_mut(), ptr::null_mut()];
+                let dst_strides = [row_bytes as i32, 0, 0, 0];
+                unsafe {
+                    ffi::sws_scale(
+                        sws.0,
+                        src_ptrs.as_ptr(),
+                        src_strides.as_ptr(),
+                        0,
+                        height as i32,
+                        dst_ptrs.as_ptr(),
+                        dst_strides.as_ptr(),
+                    );
+                }
+                Some(out)
+            }
+        }
+    }
+
+    pub fn run_webcam_impl(app: AppHandle, spec: String, session_id: u64) {
+        let _ = ff::init();
+
         let (device_id, target_w, target_h, target_fps) = {
             let mut parts = spec.splitn(2, '|');
             let id = parts.next().unwrap_or("").to_string();
@@ -282,8 +526,7 @@ mod imp {
             return;
         };
 
-        let stream_id = FIRST_VIDEO_STREAM;
-        let (source, reader, width, height, stride) = unsafe {
+        let (source, reader, width, height, stride, pix_fmt) = unsafe {
             let source: IMFMediaSource = match act.ActivateObject() {
                 Ok(s) => s,
                 Err(e) => {
@@ -314,17 +557,35 @@ mod imp {
 
             select_best_native_type(&reader, target_w, target_h, target_fps);
 
-            if let Ok(rgb_mt) = MFCreateMediaType() {
-                let _ = rgb_mt.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video);
-                let _ = rgb_mt.SetGUID(&MF_MT_SUBTYPE, &MFVideoFormat_RGB24);
-                let _ = reader.SetCurrentMediaType(stream_id, None, &rgb_mt);
+            // Check if current native subtype is ALREADY directly supported by our fast converter (NV12/YUY2/I420/MJPG/RGB).
+            // Only ask Media Foundation MFT to convert if the native format is unknown!
+            let cur_sub = reader
+                .GetCurrentMediaType(FIRST_VIDEO_STREAM)
+                .ok()
+                .and_then(|m| m.GetGUID(&MF_MT_SUBTYPE).ok())
+                .and_then(classify_subtype);
+
+            if cur_sub.is_none() {
+                for target_guid in [MFVideoFormat_NV12, MFVideoFormat_RGB32, MFVideoFormat_RGB24] {
+                    if let Ok(mt) = MFCreateMediaType() {
+                        let _ = mt.SetGUID(&MF_MT_MAJOR_TYPE, &MFMediaType_Video);
+                        let _ = mt.SetGUID(&MF_MT_SUBTYPE, &target_guid);
+                        if reader.SetCurrentMediaType(FIRST_VIDEO_STREAM, None, &mt).is_ok() {
+                            break;
+                        }
+                    }
+                }
             }
 
-            let cur_mt = match reader.GetCurrentMediaType(stream_id) {
+            let cur_mt = match reader.GetCurrentMediaType(FIRST_VIDEO_STREAM) {
                 Ok(m) => m,
                 Err(e) => {
                     let _ = source.Shutdown();
-                    emit_err(&app, session_id, format!("Формат камеры не поддерживается: {e}"));
+                    emit_err(
+                        &app,
+                        session_id,
+                        format!("Формат камеры не поддерживается: {e}"),
+                    );
                     return;
                 }
             };
@@ -333,25 +594,23 @@ mod imp {
                 .GetUINT64(&MF_MT_FRAME_SIZE)
                 .map(unpack_u64)
                 .unwrap_or((1280, 720));
+            let active_guid = cur_mt.GetGUID(&MF_MT_SUBTYPE).unwrap_or(MFVideoFormat_NV12);
+            let pix_fmt = classify_subtype(active_guid).unwrap_or(CamPixFmt::Nv12);
             let stride = cur_mt
                 .GetUINT32(&MF_MT_DEFAULT_STRIDE)
                 .map(|v| v as i32)
-                .unwrap_or((w * 3) as i32);
+                .unwrap_or_else(|_| default_stride_for(pix_fmt, w));
 
-            (source, reader, w, h, stride)
+            (source, reader, w, h, stride, pix_fmt)
         };
 
+        let sws = create_sws_for_webcam(pix_fmt, width, height);
         push_pc_log(format!(
-            "WEBCAM START session=#{session_id} name=\"{chosen_name}\" {width}x{height} stride={stride}"
+            "WEBCAM START session=#{session_id} name=\"{chosen_name}\" {width}x{height} fmt={pix_fmt:?} stride={stride}"
         ));
         set_stream_connected(true);
 
         let ui_tx = spawn_ui_encoder(app.clone());
-        let row_bytes = (width as usize) * 3;
-        let frame_bytes = row_bytes * (height as usize);
-        let abs_stride = stride.unsigned_abs() as usize;
-        let bottom_up = stride < 0;
-
         let mut frames_in_sec = 0u32;
         let mut stats_timer = Instant::now();
         let mut last_ui_push = Instant::now() - Duration::from_secs(1);
@@ -364,7 +623,7 @@ mod imp {
 
             let res = unsafe {
                 reader.ReadSample(
-                    stream_id,
+                    FIRST_VIDEO_STREAM,
                     0,
                     Some(&mut actual_idx),
                     Some(&mut flags),
@@ -398,25 +657,9 @@ mod imp {
                         continue;
                     }
                     let slice = std::slice::from_raw_parts(data_ptr, cur_len as usize);
-                    let mut out = take_pooled_frame_buf(frame_bytes);
-                    let src_stride = abs_stride.max(row_bytes);
-                    let h_usize = height as usize;
-
-                    if !bottom_up && src_stride == row_bytes && slice.len() >= frame_bytes {
-                        out.copy_from_slice(&slice[..frame_bytes]);
-                    } else {
-                        for y in 0..h_usize {
-                            let sy = if bottom_up { h_usize - 1 - y } else { y };
-                            let s_off = sy * src_stride;
-                            let d_off = y * row_bytes;
-                            if s_off + row_bytes <= slice.len() {
-                                out[d_off..d_off + row_bytes]
-                                    .copy_from_slice(&slice[s_off..s_off + row_bytes]);
-                            }
-                        }
-                    }
+                    let res = convert_sample_to_bgr(slice, pix_fmt, width, height, stride, sws.as_ref());
                     let _ = buf.Unlock();
-                    Some(out)
+                    res
                 };
 
                 if let Some(raw_bgr) = bgr_opt {
@@ -448,7 +691,7 @@ mod imp {
                         fps: cur_fps,
                         width,
                         height,
-                        decoder: "Webcam MF".to_string(),
+                        decoder: format!("Webcam {:?}", pix_fmt),
                         frozen: is_frozen(),
                         preview_active: preview_on,
                     },

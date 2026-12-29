@@ -1019,7 +1019,7 @@ export default function Home() {
   const backLenses = lenses.filter((l) => l.facing === "back");
 
   return (
-    <div className="flex flex-col h-screen w-screen bg-[#10140f] text-[#ecf2e8] p-4 gap-3.5 select-none overflow-hidden">
+    <div className="flex flex-col h-screen w-screen bg-[#10140f] text-[#ecf2e8] p-2.5 gap-2.5 select-none overflow-hidden">
       {/* ==================== 1. CLEAN PIXEL MATERIAL YOU GREEN TOP BAR ==================== */}
       <header className="flex items-center justify-between gap-3 px-4 py-2 rounded-full bg-[#171c15] border border-[#b7f397]/10 shrink-0">
         <div className="flex items-center gap-2.5 pl-0.5">
@@ -1261,7 +1261,7 @@ export default function Home() {
       {/* ==================== 2. VIDEO CANVAS ==================== */}
       <main
         onClick={() => showMoreSheet && setShowMoreSheet(false)}
-        className="flex-1 relative flex items-center justify-center overflow-hidden"
+        className="flex-1 min-h-0 relative flex items-center justify-center overflow-hidden"
       >
         {!isConnected ? (
           <div className="max-w-md w-full p-7 rounded-[32px] bg-[#171c15] border border-[#b7f397]/10 text-center space-y-4">
