@@ -81,7 +81,7 @@ static HW_DECODE_ENABLED: AtomicBool = AtomicBool::new(true);
 static PREVIEW_ENABLED: AtomicBool = AtomicBool::new(true);
 static WINDOW_VISIBLE: AtomicBool = AtomicBool::new(true);
 static WINDOW_FOCUSED: AtomicBool = AtomicBool::new(true);
-static PREVIEW_FPS: AtomicU32 = AtomicU32::new(24);
+static PREVIEW_FPS: AtomicU32 = AtomicU32::new(30);
 static UI_RGB_POOL: OnceLock<Mutex<Option<Vec<u8>>>> = OnceLock::new();
 
 static mut HW_PIX_FMT: ffi::AVPixelFormat = ffi::AVPixelFormat::AV_PIX_FMT_NONE;
@@ -122,7 +122,7 @@ pub fn current_preview_interval() -> Duration {
     if !WINDOW_FOCUSED.load(Ordering::Relaxed) {
         return Duration::from_millis(500);
     }
-    let fps = PREVIEW_FPS.load(Ordering::Relaxed).clamp(10, 24);
+    let fps = PREVIEW_FPS.load(Ordering::Relaxed).clamp(10, 30);
     Duration::from_millis((1000 / fps) as u64)
 }
 
@@ -146,7 +146,7 @@ pub fn get_preview_enabled() -> bool {
 
 #[tauri::command]
 pub fn set_preview_fps(fps: u32) {
-    PREVIEW_FPS.store(fps.clamp(10, 24), Ordering::Relaxed);
+    PREVIEW_FPS.store(fps.clamp(10, 30), Ordering::Relaxed);
 }
 
 #[tauri::command]
@@ -154,15 +154,12 @@ pub fn set_hw_decode_enabled(enabled: bool) {
     HW_DECODE_ENABLED.store(enabled, Ordering::Relaxed);
 }
 
-/// Downscales BGR24 directly into a tiny recycled <=512x288 RGB buffer (442 KB vs 6.22 MB!).
+/// Smooth 2x2 area-averaged downscale into a crisp <=800x450 recycled RGB buffer
+/// (razor-sharp preview with zero nearest-neighbor shimmer and tiny ~35 KB JPEG size!).
 pub fn build_small_ui_rgb(bgr: &[u8], width: u32, height: u32) -> UiFrame {
     let sw = width as usize;
     let sh = height as usize;
-    let max_w = if thread::available_parallelism().map(|n| n.get()).unwrap_or(8) <= 8 {
-        512usize
-    } else {
-        640usize
-    };
+    let max_w = 800usize;
     let (pw, ph) = if sw > max_w {
         let nw = max_w;
         let nh = ((sh * nw) / sw.max(1)).max(1) & !1;
@@ -189,18 +186,40 @@ pub fn build_small_ui_rgb(bgr: &[u8], width: u32, height: u32) -> UiFrame {
     } else {
         let x_step = (sw << 16) / pw.max(1);
         let y_step = (sh << 16) / ph.max(1);
+        let stride = sw * 3;
         for y in 0..ph {
-            let sy = ((y * y_step) >> 16).min(sh - 1);
-            let s_row = sy * sw * 3;
+            let sy0 = ((y * y_step) >> 16).min(sh - 1);
+            let sy1 = (sy0 + 1).min(sh - 1);
+            let r0 = sy0 * stride;
+            let r1 = sy1 * stride;
             let d_row = y * pw * 3;
             let mut sx_fp = 0usize;
             for x in 0..pw {
-                let sx = (sx_fp >> 16).min(sw - 1);
-                let si = s_row + sx * 3;
+                let sx0 = (sx_fp >> 16).min(sw - 1);
+                let sx1 = (sx0 + 1).min(sw - 1);
+                let i00 = r0 + sx0 * 3;
+                let i01 = r0 + sx1 * 3;
+                let i10 = r1 + sx0 * 3;
+                let i11 = r1 + sx1 * 3;
                 let di = d_row + x * 3;
-                rgb[di] = bgr[si + 2];
-                rgb[di + 1] = bgr[si + 1];
-                rgb[di + 2] = bgr[si];
+                rgb[di] = ((bgr[i00 + 2] as u16
+                    + bgr[i01 + 2] as u16
+                    + bgr[i10 + 2] as u16
+                    + bgr[i11 + 2] as u16
+                    + 2)
+                    >> 2) as u8;
+                rgb[di + 1] = ((bgr[i00 + 1] as u16
+                    + bgr[i01 + 1] as u16
+                    + bgr[i10 + 1] as u16
+                    + bgr[i11 + 1] as u16
+                    + 2)
+                    >> 2) as u8;
+                rgb[di + 2] = ((bgr[i00] as u16
+                    + bgr[i01] as u16
+                    + bgr[i10] as u16
+                    + bgr[i11] as u16
+                    + 2)
+                    >> 2) as u8;
                 sx_fp += x_step;
             }
         }
@@ -217,13 +236,13 @@ pub fn spawn_ui_encoder(app: AppHandle) -> SyncSender<UiFrame> {
     let (tx, rx) = sync_channel::<UiFrame>(1);
 
     thread::spawn(move || {
-        let mut jpeg_buf: Vec<u8> = Vec::with_capacity(28672);
+        let mut jpeg_buf: Vec<u8> = Vec::with_capacity(49152);
 
         while let Ok(frame) = rx.recv() {
             let rgb = frame.rgb_data;
             if should_render_preview() {
                 jpeg_buf.clear();
-                let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg_buf, 68);
+                let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut jpeg_buf, 82);
                 if enc
                     .encode(&rgb, frame.width, frame.height, image::ExtendedColorType::Rgb8)
                     .is_ok()
@@ -680,8 +699,8 @@ unsafe extern "C" fn get_hw_format(
     ffi::AVPixelFormat::AV_PIX_FMT_NONE
 }
 
-unsafe fn try_attach_hw(
-    decoder: &mut ff::decoder::Video,
+unsafe fn try_attach_hw_raw(
+    ctx_ptr: *mut ffi::AVCodecContext,
     decoder_codec: &ff::Codec,
     hwaccel_type: ffi::AVHWDeviceType,
 ) -> bool {
@@ -722,7 +741,6 @@ unsafe fn try_attach_hw(
 
     unsafe {
         HW_PIX_FMT = fmt;
-        let ctx_ptr = decoder.as_mut_ptr();
         (*ctx_ptr).hw_device_ctx = ffi::av_buffer_ref(hw_device_ctx);
         (*ctx_ptr).get_format = Some(get_hw_format);
     }
@@ -732,15 +750,19 @@ unsafe fn try_attach_hw(
 fn create_h264_decoder(use_hw: bool) -> Result<(ff::decoder::Video, bool), String> {
     let codec = ff::decoder::find(ff::codec::Id::H264)
         .ok_or_else(|| "H.264 декодер не найден".to_string())?;
-    let ctx = ff::codec::context::Context::new_with_codec(codec);
-    let mut video = ctx.decoder().video().map_err(|e| e.to_string())?;
+    let mut ctx = ff::codec::context::Context::new_with_codec(codec);
 
-    // Zero-latency slice-level multithreading (0 reorder frames + 2.5x faster CPU decode on 4-core laptops!)
-    unsafe {
-        let ptr = video.as_mut_ptr();
+    // Configure flags, slice-threading, AND D3D11VA BEFORE avcodec_open2 (ctx.decoder().video())!
+    let hw_attached = unsafe {
+        let ptr = ctx.as_mut_ptr();
         (*ptr).flags |= ffi::AV_CODEC_FLAG_LOW_DELAY as i32;
         (*ptr).flags2 |= ffi::AV_CODEC_FLAG2_FAST as i32;
-        if use_hw {
+        let hw = if use_hw {
+            try_attach_hw_raw(ptr, &codec, ffi::AVHWDeviceType::AV_HWDEVICE_TYPE_D3D11VA)
+        } else {
+            false
+        };
+        if hw {
             (*ptr).thread_count = 1;
         } else {
             (*ptr).thread_type = ffi::FF_THREAD_SLICE as i32;
@@ -748,14 +770,10 @@ fn create_h264_decoder(use_hw: bool) -> Result<(ff::decoder::Video, bool), Strin
                 .map(|n| (n.get() / 2).clamp(2, 4) as i32)
                 .unwrap_or(4);
         }
-    }
-
-    let hw_attached = if use_hw {
-        unsafe { try_attach_hw(&mut video, &codec, ffi::AVHWDeviceType::AV_HWDEVICE_TYPE_D3D11VA) }
-    } else {
-        false
+        hw
     };
 
+    let video = ctx.decoder().video().map_err(|e| e.to_string())?;
     Ok((video, hw_attached))
 }
 
@@ -1115,6 +1133,42 @@ fn run_h264_http(app: AppHandle, url: String, session_id: u64) {
 
 // ==================== 2. NATIVE GOPRO MPEG-TS OVER UDP (PORT 8554) ====================
 
+fn create_gopro_decoder(
+    params: &ff::codec::Parameters,
+    use_hw: bool,
+) -> Result<(ff::decoder::Video, bool), String> {
+    let codec = ff::decoder::find(params.id())
+        .ok_or_else(|| format!("Видеокодек GoPro ({:?}) не найден", params.id()))?;
+    let mut ctx = ff::codec::context::Context::new_with_codec(codec);
+
+    // Copy stream extradata/dimensions/profile AND configure HW/threads BEFORE avcodec_open2!
+    // Do NOT force AV_CODEC_FLAG_LOW_DELAY because GoPro MPEG-TS can contain B-frames / reordering.
+    let hw_attached = unsafe {
+        let ptr = ctx.as_mut_ptr();
+        if ffi::avcodec_parameters_to_context(ptr, params.as_ptr()) < 0 {
+            return Err("Не удалось применить параметры видеопотока GoPro".to_string());
+        }
+        (*ptr).flags2 |= ffi::AV_CODEC_FLAG2_FAST as i32;
+        let hw = if use_hw {
+            try_attach_hw_raw(ptr, &codec, ffi::AVHWDeviceType::AV_HWDEVICE_TYPE_D3D11VA)
+        } else {
+            false
+        };
+        if hw {
+            (*ptr).thread_count = 1;
+        } else {
+            (*ptr).thread_type = ffi::FF_THREAD_SLICE as i32;
+            (*ptr).thread_count = thread::available_parallelism()
+                .map(|n| (n.get() / 2).clamp(2, 4) as i32)
+                .unwrap_or(4);
+        }
+        hw
+    };
+
+    let video = ctx.decoder().video().map_err(|e| e.to_string())?;
+    Ok((video, hw_attached))
+}
+
 fn run_gopro_udp(app: AppHandle, spec: String, session_id: u64) {
     let _ = ff::init();
 
@@ -1145,15 +1199,16 @@ fn run_gopro_udp(app: AppHandle, spec: String, session_id: u64) {
         }
     });
 
+    // CRITICAL FIX: in FFmpeg udp.c, fifo_size is in 188-byte MPEG-TS packet units!
+    // 32768 * 188 = 6.1 MB circular buffer + 4 MB OS socket buffer (previous 5000000 asked for 940 MB!).
     let udp_url = format!(
-        "udp://0.0.0.0:{udp_port}?overrun_nonfatal=1&fifo_size=5000000&buffer_size=2097152&timeout=6000000"
+        "udp://0.0.0.0:{udp_port}?overrun_nonfatal=1&fifo_size=32768&buffer_size=4194304&timeout=6000000"
     );
     let mut opts = ff::Dictionary::new();
-    opts.set("fflags", "nobuffer+discardcorrupt");
-    opts.set("flags", "low_delay");
-    opts.set("probesize", "262144");
-    opts.set("analyzeduration", "800000");
-    opts.set("max_delay", "0");
+    opts.set("fflags", "discardcorrupt+genpts");
+    opts.set("probesize", "1048576");
+    opts.set("analyzeduration", "1200000");
+    opts.set("max_delay", "200000");
 
     push_pc_log(format!(
         "GOPRO UDP OPEN session=#{session_id} ip={gopro_ip} url={udp_url}"
@@ -1178,8 +1233,8 @@ fn run_gopro_udp(app: AppHandle, spec: String, session_id: u64) {
         }
     };
 
-    let video_stream_idx = match ictx.streams().best(ff::media::Type::Video) {
-        Some(s) => s.index(),
+    let (video_stream_idx, stream_params) = match ictx.streams().best(ff::media::Type::Video) {
+        Some(s) => (s.index(), s.parameters()),
         None => {
             if is_session_active(session_id) {
                 STREAM_CONNECTED.store(false, Ordering::Relaxed);
@@ -1196,7 +1251,7 @@ fn run_gopro_udp(app: AppHandle, spec: String, session_id: u64) {
     };
 
     let want_hw = HW_DECODE_ENABLED.load(Ordering::Relaxed);
-    let (mut decoder, mut use_hw) = match create_h264_decoder(want_hw) {
+    let (mut decoder, mut use_hw) = match create_gopro_decoder(&stream_params, want_hw) {
         Ok(pair) => pair,
         Err(e) => {
             if is_session_active(session_id) {
@@ -1227,14 +1282,14 @@ fn run_gopro_udp(app: AppHandle, spec: String, session_id: u64) {
         if !is_session_active(session_id) {
             break;
         }
-        if stream.index() != video_stream_idx {
+        if stream.index() != video_stream_idx || packet.is_corrupt() {
             continue;
         }
         pkts_seen += 1;
 
         if decoder.send_packet(&packet).is_err() {
             if use_hw {
-                if let Ok((sw_dec, _)) = create_h264_decoder(false) {
+                if let Ok((sw_dec, _)) = create_gopro_decoder(&stream_params, false) {
                     decoder = sw_dec;
                     use_hw = false;
                     let _ = decoder.send_packet(&packet);
@@ -1309,7 +1364,7 @@ fn run_gopro_udp(app: AppHandle, spec: String, session_id: u64) {
         }
 
         if use_hw && !got_frame && total_decoded == 0 && pkts_seen >= 20 {
-            if let Ok((sw_dec, _)) = create_h264_decoder(false) {
+            if let Ok((sw_dec, _)) = create_gopro_decoder(&stream_params, false) {
                 decoder = sw_dec;
                 use_hw = false;
             }

@@ -19,10 +19,36 @@ export default function Preview({
   useEffect(() => {
     let cancelled = false;
     let unlisten;
+    let busy = false;
+    let latestPayload = null;
+
+    const renderFrame = (b64) => {
+      const img = videoRef.current;
+      if (cancelled || !img || !isConnected || !previewEnabled) return;
+      busy = true;
+      img.src = `data:image/jpeg;base64,${b64}`;
+      const done = () => {
+        busy = false;
+        if (!cancelled && latestPayload) {
+          const next = latestPayload;
+          latestPayload = null;
+          renderFrame(next);
+        }
+      };
+      if (typeof img.decode === "function") {
+        img.decode().then(done, done);
+      } else {
+        done();
+      }
+    };
+
     const setupListener = async () => {
       const fn = await listen("frame-update", (event) => {
-        if (!cancelled && videoRef.current && isConnected && previewEnabled) {
-          videoRef.current.src = `data:image/jpeg;base64,${event.payload}`;
+        if (cancelled || !isConnected || !previewEnabled) return;
+        if (busy) {
+          latestPayload = event.payload;
+        } else {
+          renderFrame(event.payload);
         }
       });
       if (cancelled) {
@@ -40,6 +66,7 @@ export default function Preview({
 
     return () => {
       cancelled = true;
+      latestPayload = null;
       if (unlisten) unlisten();
     };
   }, [isConnected, previewEnabled]);
@@ -82,6 +109,7 @@ export default function Preview({
           <img
             ref={videoRef}
             id="videoStream"
+            decoding="async"
             className="w-full h-full object-contain select-none"
             alt="Zekam"
           />

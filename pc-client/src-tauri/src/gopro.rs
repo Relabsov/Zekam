@@ -1,7 +1,7 @@
 // gopro.rs — Native Open GoPro USB Webcam engine (Hero 8 / 9 / 10 / 11 / 12 / 13).
 // Replaces the buggy official GoPro Webcam app:
 // - Instant RNDIS USB Ethernet auto-discovery (172.2X.1YZ.51:8080)
-// - Clean Hero 12 Open GoPro v2.0 HTTP control (/gopro/webcam/start?res=12&fov=4&port=8554&protocol=TS)
+// - Canonical Open GoPro v2.0 HTTP control (/gopro/webcam/start?res=12&fov=4) + ready-state wait
 // - Automatic Keep-Alive heartbeat every 2.5s (prevents Hero 12 auto-sleep & freezes)
 // - Live FOV switching (Linear / Wide / Narrow / SuperView), Battery telemetry, & Firewall UDP 8554 helper
 
@@ -31,7 +31,7 @@ pub struct GoProDevice {
 fn http_client(timeout_ms: u64) -> Option<reqwest::blocking::Client> {
     reqwest::blocking::Client::builder()
         .connect_timeout(Duration::from_millis(timeout_ms))
-        .timeout(Duration::from_millis(timeout_ms + 700))
+        .timeout(Duration::from_millis(timeout_ms + 900))
         .build()
         .ok()
 }
@@ -72,7 +72,6 @@ fn find_gopro_candidate_ips() -> Vec<String> {
 fn probe_gopro(ip: &str) -> Option<GoProDevice> {
     let client = http_client(900)?;
 
-    // 1. Check Open GoPro v2 webcam status (Hero 9/10/11/12/13) or legacy /gp/gpWebcam/STATUS (Hero 8)
     let status_val = client
         .get(format!("http://{ip}:8080/gopro/webcam/status"))
         .send()
@@ -93,7 +92,6 @@ fn probe_gopro(ip: &str) -> Option<GoProDevice> {
         .and_then(|v| v.as_i64())
         .unwrap_or(0) as i32;
 
-    // 2. Query model name & firmware (/gopro/camera/info or /gp/gpControl/info)
     let mut model = String::from("GoPro");
     let mut firmware = String::new();
     if let Ok(r) = client
@@ -124,7 +122,6 @@ fn probe_gopro(ip: &str) -> Option<GoProDevice> {
         }
     }
 
-    // 3. Query battery % (status "70") & overheating (status "6")
     let mut battery = None;
     let mut overheating = false;
     if let Ok(r) = client
@@ -150,7 +147,6 @@ fn probe_gopro(ip: &str) -> Option<GoProDevice> {
 }
 
 fn map_resolution_code(resolution: &str) -> (u32, u32) {
-    // Returns (OpenGoPro v2 code, legacy Hero 8 code)
     if resolution.contains("480") {
         (4, 480)
     } else if resolution.contains("720") {
@@ -165,7 +161,7 @@ fn map_fov_code(fov: &str) -> u32 {
         "wide" => 0,
         "narrow" => 2,
         "superview" => 3,
-        _ => 4, // "linear" — best distortion-free webcam view!
+        _ => 4, // "linear" — best distortion-free webcam view
     }
 }
 
@@ -193,7 +189,7 @@ pub fn gopro_start_internal(ip: &str, resolution: &str, fov: &str) -> Result<Str
     let (v2_res, legacy_res) = map_resolution_code(resolution);
     let fov_code = map_fov_code(fov);
 
-    // Check if Hero 12 is stuck in an active/stale webcam session and reset cleanly first!
+    // Ensure clean state if GoPro Hero 12 was left in preview/low-power/stale webcam state
     if let Ok(resp) = client
         .get(format!("http://{ip}:8080/gopro/webcam/status"))
         .send()
@@ -204,17 +200,18 @@ pub fn gopro_start_internal(ip: &str, resolution: &str, fov: &str) -> Result<Str
                 let _ = client
                     .get(format!("http://{ip}:8080/gopro/webcam/stop"))
                     .send();
-                std::thread::sleep(Duration::from_millis(380));
+                std::thread::sleep(Duration::from_millis(400));
             }
         }
     }
 
-    // Try Open GoPro v2.0 explicit MPEG-TS UDP 8554 start first (ideal for Hero 12/13!)
+    // Canonical Open GoPro v2.0 URL first (ideal for Hero 12 Black — standard UDP 8554 MPEG-TS!),
+    // with Hero 13 explicit port/protocol and legacy Hero 8 fallbacks.
     let urls = [
+        format!("http://{ip}:8080/gopro/webcam/start?res={v2_res}&fov={fov_code}"),
         format!(
             "http://{ip}:8080/gopro/webcam/start?res={v2_res}&fov={fov_code}&port={GOPRO_UDP_PORT}&protocol=TS"
         ),
-        format!("http://{ip}:8080/gopro/webcam/start?res={v2_res}&fov={fov_code}"),
         format!("http://{ip}:8080/gp/gpWebcam/START?res={legacy_res}"),
     ];
 
@@ -222,17 +219,33 @@ pub fn gopro_start_internal(ip: &str, resolution: &str, fov: &str) -> Result<Str
     for url in &urls {
         match client.get(url).send() {
             Ok(resp) if resp.status().is_success() => {
-                // Verify error code in JSON if present
                 let body = resp.text().unwrap_or_default();
                 let err_code = serde_json::from_str::<serde_json::Value>(&body)
                     .ok()
                     .and_then(|j| j.get("error").and_then(|v| v.as_i64()))
                     .unwrap_or(0);
                 if err_code == 0 {
-                    // Send immediate keep_alive to wake high-power stream
                     let _ = client
                         .get(format!("http://{ip}:8080/gopro/camera/keep_alive"))
                         .send();
+
+                    // Wait up to 1.2s for GoPro Hero 12 encoder to enter HighPowerPreview (status==2)
+                    // so FFmpeg opens UDP right on a clean SPS/PPS+IDR keyframe!
+                    for _ in 0..6 {
+                        std::thread::sleep(Duration::from_millis(180));
+                        if let Ok(sr) = client
+                            .get(format!("http://{ip}:8080/gopro/webcam/status"))
+                            .send()
+                        {
+                            if let Ok(sj) = sr.json::<serde_json::Value>() {
+                                let st = sj.get("status").and_then(|v| v.as_i64()).unwrap_or(0);
+                                if st == 2 {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+
                     return Ok(format!("GoPro запущена ({legacy_res}p, FOV: {fov})"));
                 }
                 last_err = format!("GoPro вернула error={err_code}");
@@ -247,7 +260,7 @@ pub fn gopro_start_internal(ip: &str, resolution: &str, fov: &str) -> Result<Str
     }
 
     Err(format!(
-        "Не удалось запустить GoPro Webcam: {last_err}. Проверь на камере: Настройки → Подключения → USB → GoPro Connect."
+        "Не удалось запустить GoPro Webcam: {last_err}. Проверь на камере: Параметры → Подключения → USB → GoPro Connect."
     ))
 }
 
@@ -320,7 +333,6 @@ pub fn gopro_allow_firewall() -> Result<String, String> {
         let args = format!(
             "advfirewall firewall add rule name=\"{FIREWALL_RULE_NAME}\" dir=in action=allow protocol=UDP localport={GOPRO_UDP_PORT}"
         );
-        // Try direct netsh first (if running elevated)
         let direct = Command::new("netsh")
             .creation_flags(CREATE_NO_WINDOW)
             .args([

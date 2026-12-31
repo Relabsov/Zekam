@@ -15,7 +15,7 @@ use std::os::windows::process::CommandExt;
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
-pub const LOCAL_PC_BUILD: u32 = 6;
+pub const LOCAL_PC_BUILD: u32 = 7;
 const MANIFEST_URLS: &[&str] = &[
     "https://zekam.relabsov.ru/version.json",
     "https://zekam.pages.dev/version.json",

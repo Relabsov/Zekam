@@ -369,7 +369,7 @@ export default function Home() {
     invoke("set_close_to_tray", { enabled: true }).catch(() => {});
     invoke("set_transform_config", { config: transform }).catch(() => {});
     invoke("set_effects_config", { config: effects }).catch(() => {});
-    invoke("set_preview_fps", { fps: 24 }).catch(() => {});
+    invoke("set_preview_fps", { fps: 30 }).catch(() => {});
 
     // Auto-update check on startup + every 30 minutes while running (opens Material You popup!)
     const checkUpd = () => {
@@ -696,16 +696,18 @@ export default function Home() {
       if (!ip) return;
       switchingRef.current = true;
       try {
+        await invoke("stop_sender").catch(() => {});
         const msg = await invoke("gopro_start_webcam", {
           ip,
           resolution: nextRes,
           fov: goproFov,
         });
+        await invoke("start_sender", { source: "gopro", url: `${ip}|8554` });
         notify(msg);
       } catch (e) {
         notify(String(e), true);
       } finally {
-        setTimeout(() => (switchingRef.current = false), 500);
+        setTimeout(() => (switchingRef.current = false), 600);
       }
       return;
     }
@@ -730,16 +732,19 @@ export default function Home() {
     if (!isConnected || mode !== "gopro" || !goproIp.trim()) return;
     switchingRef.current = true;
     try {
+      const ip = goproIp.trim();
+      await invoke("stop_sender").catch(() => {});
       const msg = await invoke("gopro_set_fov", {
-        ip: goproIp.trim(),
+        ip,
         resolution: resolutionStr,
         fov,
       });
+      await invoke("start_sender", { source: "gopro", url: `${ip}|8554` });
       notify(msg);
     } catch (e) {
       notify(String(e), true);
     } finally {
-      setTimeout(() => (switchingRef.current = false), 500);
+      setTimeout(() => (switchingRef.current = false), 600);
     }
   };
 
@@ -884,6 +889,16 @@ export default function Home() {
 
   const toggleVirtualCam = async () => {
     const next = !vc;
+    if (next && !vcamRegistered) {
+      try {
+        const regMsg = await invoke("reinstall_driver");
+        setVcamRegistered(true);
+        notify(regMsg);
+      } catch (e) {
+        notify(String(e), true);
+        return;
+      }
+    }
     const [w, h] = resolutionStr.split("x").map(Number);
     setVc(next);
     await invoke("init_cam", {

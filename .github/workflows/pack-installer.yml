@@ -18,7 +18,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download release assets & compile Zekam-Setup.exe (Inno Setup 6)
+      - name: Download release assets, VC++ Redist x64 & compile Zekam-Setup.exe
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,9 +31,55 @@ jobs:
           New-Item -ItemType Directory -Force -Path "C:\pack\src\BetterDiscord" | Out-Null
           Copy-Item "C:\pack\ZekamDiscord.plugin.js" "C:\pack\src\BetterDiscord\ZekamDiscord.plugin.js" -Force
 
+          # Bundle official Microsoft Visual C++ 2015-2022 Redistributable x64 so softcam.dll ALWAYS loads in Discord/OBS/Windows!
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" -OutFile "C:\pack\src\vc_redist.x64.exe" -UseBasicParsing
+
+          # Bulletproof post-install script: installs VC++ if missing, registers softcam.dll WITH WorkingDir={app},
+          # verifies InprocServer32 + DirectShow FilterData (writes exact fallback if regsvr32 ever balks), and sets FriendlyName=Zekam!
+          $regScript = @'
+          param([string]$AppDir)
+          $ErrorActionPreference = 'Continue'
+          Set-Location $AppDir
+          $dll = Join-Path $AppDir "softcam.dll"
+          $vc = Join-Path $AppDir "vc_redist.x64.exe"
+          $clsid = "{7CE53ADD-BFF6-4B6F-8E16-1F9C6F9189C2}"
+          $instKey = "HKLM\SOFTWARE\Classes\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance\AWC Virtual Cam"
+          $clsidKey = "HKLM\SOFTWARE\Classes\CLSID\$clsid"
+
+          # 1. Install VC++ 2015-2022 x64 Redistributable if not already installed
+          $vcCheck = & "$env:SystemRoot\System32\reg.exe" query "HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64" /v Installed /reg:64 2>&1
+          if (-not ($vcCheck -match "0x1") -and (Test-Path $vc)) {
+            Start-Process -FilePath $vc -ArgumentList "/install /quiet /norestart" -Wait -WindowStyle Hidden
+          }
+
+          # 2. Register softcam.dll via 64-bit regsvr32 WITH WorkingDirectory = $AppDir!
+          if (Test-Path $dll) {
+            Start-Process -FilePath "$env:SystemRoot\System32\regsvr32.exe" -ArgumentList "/s `"$dll`"" -WorkingDirectory $AppDir -Wait -WindowStyle Hidden
+          }
+
+          # 3. Verify registration; write exact COM + DirectShow FilterData fallback if needed
+          $inprocCheck = & "$env:SystemRoot\System32\reg.exe" query "$clsidKey\InprocServer32" /ve /reg:64 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            & "$env:SystemRoot\System32\reg.exe" add "$clsidKey" /ve /t REG_SZ /d "Zekam" /f /reg:64 | Out-Null
+            & "$env:SystemRoot\System32\reg.exe" add "$clsidKey\InprocServer32" /ve /t REG_SZ /d "$dll" /f /reg:64 | Out-Null
+            & "$env:SystemRoot\System32\reg.exe" add "$clsidKey\InprocServer32" /v ThreadingModel /t REG_SZ /d "Both" /f /reg:64 | Out-Null
+            & "$env:SystemRoot\System32\reg.exe" add "$instKey" /v CLSID /t REG_SZ /d "$clsid" /f /reg:64 | Out-Null
+            & "$env:SystemRoot\System32\reg.exe" add "$instKey" /v FilterData /t REG_BINARY /d "02000000000020000100000000000000307069330800000000000000010000000000000000000000307479330000000038000000480000007669647300001000800000AA00389B7100000000000000000000000000000000" /f /reg:64 | Out-Null
+          }
+
+          # 4. Always apply clean FriendlyName = "Zekam" AFTER registration
+          & "$env:SystemRoot\System32\reg.exe" add "$instKey" /v FriendlyName /t REG_SZ /d "Zekam" /f /reg:64 | Out-Null
+          & "$env:SystemRoot\System32\reg.exe" add "$clsidKey" /ve /t REG_SZ /d "Zekam" /f /reg:64 | Out-Null
+
+          # 5. Allow GoPro Hero 8-13 UDP 8554 stream in Windows Firewall
+          & "$env:SystemRoot\System32\netsh.exe" advfirewall firewall delete rule name="Zekam GoPro UDP 8554" | Out-Null
+          & "$env:SystemRoot\System32\netsh.exe" advfirewall firewall add rule name="Zekam GoPro UDP 8554" dir=in action=allow protocol=UDP localport=8554 | Out-Null
+          '@
+          Set-Content -Path "C:\pack\src\register_vcam.ps1" -Value $regScript -Encoding UTF8
+
           $iss = @"
           #define MyAppName "Zekam"
-          #define MyAppVersion "1.4.0"
+          #define MyAppVersion "1.4.1"
           #define MyAppExeName "Zekam.exe"
 
           [Setup]
@@ -83,24 +129,29 @@ jobs:
           Source: "C:\pack\src\adb\*"; DestDir: "{app}\adb"; Flags: ignoreversion recursesubdirs createallsubdirs
           Source: "C:\pack\src\Zekam.apk"; DestDir: "{app}"; Flags: ignoreversion; Tasks: installapkfolder
           Source: "C:\pack\src\BetterDiscord\ZekamDiscord.plugin.js"; DestDir: "{app}\BetterDiscord"; Flags: ignoreversion
+          Source: "C:\pack\src\vc_redist.x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+          Source: "C:\pack\src\register_vcam.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
           [Icons]
           Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\zekam.ico"
           Name: "{group}\Uninstall {#MyAppName}"; Filename: "{uninstallexe}"
           Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; IconFilename: "{app}\zekam.ico"; Tasks: desktopicon
 
-          [Registry]
-          Root: HKLM; Subkey: "SOFTWARE\Classes\CLSID\{{860BB310-5D01-11d0-BD3B-00A0C911CE86}}\Instance\AWC Virtual Cam"; ValueType: string; ValueName: "FriendlyName"; ValueData: "Zekam"; Flags: uninsdeletevalue
-          Root: HKLM; Subkey: "SOFTWARE\Classes\CLSID\{{7CE53ADD-BFF6-4B6F-8E16-1F9C6F9189C2}}"; ValueType: string; ValueName: ""; ValueData: "Zekam"
-
           [Run]
-          Filename: "{sys}\regsvr32.exe"; Parameters: "/s ""{app}\softcam.dll"""; Flags: runhidden waituntilterminated
-          Filename: "{sys}\reg.exe"; Parameters: "add ""HKLM\SOFTWARE\Classes\CLSID\{{860BB310-5D01-11d0-BD3B-00A0C911CE86}}\Instance\AWC Virtual Cam"" /v FriendlyName /t REG_SZ /d ""Zekam"" /f"; Flags: runhidden waituntilterminated
-          Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""Zekam GoPro UDP 8554"" dir=in action=allow protocol=UDP localport=8554"; Flags: runhidden waituntilterminated
+          Filename: "{tmp}\vc_redist.x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "Installing Visual C++ Runtime x64..."; Flags: runhidden waituntilterminated; Check: NeedVcRedist
+          Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{app}\register_vcam.ps1"" -AppDir ""{app}"""; WorkingDir: "{app}"; StatusMsg: "Registering Zekam Virtual Camera & GoPro Firewall..."; Flags: runhidden waituntilterminated
           Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: nowait postinstall skipifsilent
 
           [UninstallRun]
-          Filename: "{sys}\regsvr32.exe"; Parameters: "/u /s ""{app}\softcam.dll"""; RunOnceId: "UnregZekamCam"; Flags: runhidden waituntilterminated
+          Filename: "{sys}\regsvr32.exe"; Parameters: "/u /s ""{app}\softcam.dll"""; WorkingDir: "{app}"; RunOnceId: "UnregZekamCam"; Flags: runhidden waituntilterminated
+
+          [Code]
+          function NeedVcRedist: Boolean;
+          var
+            Installed: Cardinal;
+          begin
+            Result := not (RegQueryDWordValue(HKLM64, 'SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64', 'Installed', Installed) and (Installed = 1));
+          end;
           "@
           Set-Content -Path "C:\pack\zekam.iss" -Value $iss -Encoding UTF8
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "C:\pack\zekam.iss" /Q

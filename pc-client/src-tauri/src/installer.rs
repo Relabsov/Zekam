@@ -13,6 +13,8 @@ use std::os::windows::process::CommandExt;
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 
 const SOFTCAM_CLSID: &str = "{7CE53ADD-BFF6-4B6F-8E16-1F9C6F9189C2}";
+const DSHOW_INSTANCE_KEY: &str =
+    r"HKLM\SOFTWARE\Classes\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance\AWC Virtual Cam";
 const ZEKAM_DISCORD_PLUGIN_JS: &str = include_str!("../plugins/ZekamDiscord.plugin.js");
 
 #[derive(Clone, Serialize)]
@@ -34,7 +36,7 @@ pub async fn init_installer(handle: AppHandle) {
     }
 
     report(&handle, "Проверка библиотек Microsoft Visual C++...", 35);
-    if check_msvc(&handle).await {
+    if check_msvc_sync() {
         report(&handle, "Библиотеки MSVC уже установлены ✓", 60);
     } else {
         report(&handle, "Установка библиотек MSVC...", 40);
@@ -107,9 +109,9 @@ fn check_required_files(handle: &AppHandle) -> (bool, Vec<String>) {
     (missing.is_empty(), missing)
 }
 
-async fn check_msvc(_handle: &AppHandle) -> bool {
-    if OS == "win32" {
-        return false;
+fn check_msvc_sync() -> bool {
+    if OS != "windows" {
+        return true;
     }
     let mut cmd = Command::new("reg");
     #[cfg(target_os = "windows")]
@@ -120,25 +122,19 @@ async fn check_msvc(_handle: &AppHandle) -> bool {
             "query",
             r"HKLM\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64",
             "/v",
-            "Version",
+            "Installed",
+            "/reg:64",
         ])
         .output()
     else {
         return false;
     };
 
-    let formatted = String::from_utf8_lossy(&output.stdout);
-    if let Some(version) = formatted.split_whitespace().find(|s| s.starts_with('v')) {
-        let major: u32 = version
-            .trim_start_matches('v')
-            .split('.')
-            .next()
-            .and_then(|s| s.parse().ok())
-            .unwrap_or(0);
-        major >= 14
-    } else {
-        false
+    if !output.status.success() {
+        return false;
     }
+    let txt = String::from_utf8_lossy(&output.stdout);
+    txt.contains("0x1")
 }
 
 async fn install_msvc(handle: &tauri::AppHandle) -> Result<bool, String> {
@@ -149,41 +145,85 @@ async fn install_msvc(handle: &tauri::AppHandle) -> Result<bool, String> {
     download_file(url, &dest).await?;
 
     report(handle, "Установка Visual C++ Redistributable...", 52);
-    let status = Command::new(&dest)
-        .args(["/install", "/quiet", "/norestart"])
-        .status()
-        .map_err(|e| e.to_string())?;
-
-    if status.success()
-        || status.code().unwrap_or(-1) == 1638
-        || status.code().unwrap_or(-1) == 3010
-    {
-        Ok(true)
-    } else {
-        Err(format!("Код выхода установщика: {}", status))
-    }
-}
-
-pub fn check_softcam_registered() -> bool {
-    let mut cmd = Command::new("reg");
+    let ps_cmd = format!(
+        "Start-Process '{}' -ArgumentList '/install /quiet /norestart' -Verb RunAs -WindowStyle Hidden -Wait",
+        dest.display().to_string().replace('\'', "''")
+    );
+    let mut cmd = Command::new("powershell");
     #[cfg(target_os = "windows")]
     cmd.creation_flags(CREATE_NO_WINDOW);
 
-    let output = cmd
+    let status = cmd
+        .args(["-NoProfile", "-Command", &ps_cmd])
+        .status()
+        .map_err(|e| e.to_string())?;
+
+    if status.success() || check_msvc_sync() {
+        Ok(true)
+    } else {
+        Err(format!("Код выхода установщика VC++: {}", status))
+    }
+}
+
+/// Strictly verifies BOTH:
+/// 1) COM InprocServer32 for softcam CLSID exists AND points to an existing softcam.dll on disk
+/// 2) DirectShow Video Capture Instance key has FilterData + matching CLSID (never fooled by empty stub keys!)
+pub fn check_softcam_registered() -> bool {
+    if OS != "windows" {
+        return true;
+    }
+    // 1. Check InprocServer32 and verify the referenced softcam.dll file actually exists!
+    let mut cmd1 = Command::new("reg");
+    #[cfg(target_os = "windows")]
+    cmd1.creation_flags(CREATE_NO_WINDOW);
+
+    let Ok(inproc) = cmd1
         .args([
             "query",
-            r"HKCR\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance",
-            "/s",
+            &format!(r"HKLM\SOFTWARE\Classes\CLSID\{SOFTCAM_CLSID}\InprocServer32"),
+            "/ve",
+            "/reg:64",
         ])
-        .output();
-
-    if let Ok(out) = output {
-        let txt = String::from_utf8_lossy(&out.stdout);
-        let upper = txt.to_uppercase();
-        return upper.contains(SOFTCAM_CLSID) || txt.contains("AWC Virtual Cam");
+        .output()
+    else {
+        return false;
+    };
+    if !inproc.status.success() {
+        return false;
+    }
+    let inproc_txt = String::from_utf8_lossy(&inproc.stdout);
+    let dll_path_str = inproc_txt
+        .lines()
+        .find_map(|line| {
+            let idx = line.find("REG_SZ")?;
+            Some(line[(idx + 6)..].trim().trim_matches('"').to_string())
+        })
+        .unwrap_or_default();
+    if dll_path_str.is_empty() || !PathBuf::from(&dll_path_str).exists() {
+        return false;
     }
 
-    false
+    // 2. Check DirectShow Video Capture Instance has FilterData + CLSID
+    let mut cmd2 = Command::new("reg");
+    #[cfg(target_os = "windows")]
+    cmd2.creation_flags(CREATE_NO_WINDOW);
+
+    let Ok(inst) = cmd2
+        .args([
+            "query",
+            r"HKLM\SOFTWARE\Classes\CLSID\{860BB310-5D01-11d0-BD3B-00A0C911CE86}\Instance",
+            "/s",
+            "/reg:64",
+        ])
+        .output()
+    else {
+        return false;
+    };
+    if !inst.status.success() {
+        return false;
+    }
+    let inst_txt = String::from_utf8_lossy(&inst.stdout);
+    inst_txt.to_uppercase().contains(SOFTCAM_CLSID) && inst_txt.contains("FilterData")
 }
 
 #[tauri::command]
@@ -210,10 +250,10 @@ pub fn install_betterdiscord_plugin() -> Result<String, String> {
         return Err("Не найдена папка %APPDATA%".to_string());
     };
     if !dir.exists() {
-        std::fs::create_dir_all(&dir).map_err(|e| format!("Не удалось создать папку BetterDiscord: {e}"))?;
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| format!("Не удалось создать папку BetterDiscord: {e}"))?;
     }
 
-    // Remove legacy split plugins so BetterDiscord never fires duplicate hooks or double SoundFX!
     let _ = std::fs::remove_file(dir.join("ZekamSoundFX.plugin.js"));
     let _ = std::fs::remove_file(dir.join("CameraQualityController.plugin.js"));
 
@@ -226,8 +266,15 @@ pub fn install_betterdiscord_plugin() -> Result<String, String> {
 
 #[tauri::command]
 pub async fn reinstall_driver(handle: AppHandle) -> Result<String, String> {
+    if !check_msvc_sync() {
+        let _ = install_msvc(&handle).await;
+    }
     register_driver(&handle).await?;
-    Ok("Виртуальная камера перерегистрирована".to_string())
+    if check_softcam_registered() {
+        Ok("Виртуальная камера Zekam зарегистрирована ✓ Перезапусти Discord/OBS, чтобы увидеть её в списке".to_string())
+    } else {
+        Err("Драйвер не появился в реестре — попробуй запустить Zekam от имени администратора".to_string())
+    }
 }
 
 async fn register_driver(handle: &AppHandle) -> Result<(), String> {
@@ -236,24 +283,56 @@ async fn register_driver(handle: &AppHandle) -> Result<(), String> {
     }
 
     let dll_path = get_file_path(handle, "softcam.dll");
+    if !dll_path.exists() {
+        return Err(format!("Файл softcam.dll не найден по пути {}", dll_path.display()));
+    }
+    let dll_dir = dll_path
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| PathBuf::from("."));
+
     report(handle, "Регистрация softcam.dll...", 90);
 
+    // Try direct registration first (if already running as admin), WITH current_dir = dll_dir
+    // so regsvr32 always finds msvcp140.dll & vcruntime140.dll right next to softcam.dll!
     let mut cmd = Command::new("regsvr32");
     #[cfg(target_os = "windows")]
     cmd.creation_flags(CREATE_NO_WINDOW);
-
-    let status = cmd
-        .args(["/s", dll_path.to_str().unwrap()])
+    let direct_ok = cmd
+        .current_dir(&dll_dir)
+        .args(["/s", &dll_path.to_string_lossy()])
         .status()
-        .map_err(|e| e.to_string())?;
+        .map(|s| s.success())
+        .unwrap_or(false);
 
-    if status.success() {
+    if direct_ok && check_softcam_registered() {
+        let mut rcmd = Command::new("reg");
+        #[cfg(target_os = "windows")]
+        rcmd.creation_flags(CREATE_NO_WINDOW);
+        let _ = rcmd
+            .args(["add", DSHOW_INSTANCE_KEY, "/v", "FriendlyName", "/t", "REG_SZ", "/d", "Zekam", "/f", "/reg:64"])
+            .status();
         return Ok(());
     }
 
+    // Elevated single UAC script: regsvr32 with WorkingDirectory = dll_dir + rename FriendlyName to "Zekam"
+    let script_path = env::temp_dir().join("zekam_reg_cam.ps1");
+    let dll_esc = dll_path.display().to_string().replace('\'', "''");
+    let dir_esc = dll_dir.display().to_string().replace('\'', "''");
+    let script_body = format!(
+        r#"$ErrorActionPreference = 'Continue'
+Set-Location '{dir_esc}'
+$p = Start-Process -FilePath "$env:SystemRoot\System32\regsvr32.exe" -ArgumentList '/s "{dll_esc}"' -WorkingDirectory '{dir_esc}' -Wait -PassThru
+& "$env:SystemRoot\System32\reg.exe" add '{DSHOW_INSTANCE_KEY}' /v FriendlyName /t REG_SZ /d 'Zekam' /f /reg:64 | Out-Null
+& "$env:SystemRoot\System32\reg.exe" add 'HKLM\SOFTWARE\Classes\CLSID\{SOFTCAM_CLSID}' /ve /t REG_SZ /d 'Zekam' /f /reg:64 | Out-Null
+exit $p.ExitCode
+"#
+    );
+    let _ = std::fs::write(&script_path, script_body);
+
     let ps_cmd = format!(
-        "Start-Process regsvr32 -ArgumentList '/s \"{}\"' -Verb RunAs -WindowStyle Hidden -Wait",
-        dll_path.display()
+        "Start-Process powershell.exe -ArgumentList '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File \"{}\"' -Verb RunAs -WindowStyle Hidden -Wait",
+        script_path.display().to_string().replace('\'', "''")
     );
 
     let mut psc = Command::new("powershell");
@@ -265,9 +344,11 @@ async fn register_driver(handle: &AppHandle) -> Result<(), String> {
         .status()
         .map_err(|e| e.to_string())?;
 
-    if status.success() {
+    let _ = std::fs::remove_file(&script_path);
+
+    if status.success() && check_softcam_registered() {
         Ok(())
     } else {
-        Err("Не удалось зарегистрировать softcam.dll (нужны права администратора)".to_string())
+        Err("Не удалось зарегистрировать softcam.dll (нужны права администратора и Visual C++ x64)".to_string())
     }
 }
